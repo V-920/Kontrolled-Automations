@@ -1,106 +1,130 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#08090b">
-<meta name="description" content="Kontrolled turns your idea into a connected website and automation workflow.">
-<title>Kontrolled Automations</title>
-<link rel="stylesheet" href="style.css">
-<link rel="icon" href="kontrolled-k-mark.png" type="image/png">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080706">
+  <meta name="description" content="Kontrolled is building a simpler way to connect websites and automations. Explore the early demo.">
+  <title>Kontrolled — Ideas into connected systems</title>
+  <link rel="icon" type="image/png" href="kontrolled-k-mark.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
-<canvas id="universe" aria-hidden="true"></canvas>
-<header class="wrap">
-  <a class="logo" href="#" aria-label="Kontrolled Automations home"><img src="kontrolled-k-mark.png" alt=""><span class="logo-word">Kontrolled<small>AUTOMATIONS</small></span></a>
-  <nav class="nav"><a href="#builder">Build something</a><a href="#how">How it works</a><a href="#contact">Contact</a></nav>
-  <a class="nav-cta" href="#builder">Get started ↗</a>
-</header>
+  <canvas id="universe" aria-hidden="true"></canvas>
 
-<main>
-<section class="hero wrap">
-  <div class="pill"><span></span> ONE IDEA. TWO CONNECTED BUILDS.</div>
-  <h1>Your idea,<br><em>working together.</em></h1>
-  <p class="hero-copy">Create the website and the automation behind it in one go. Enter your vision, and get both outputs connected and ready to use.</p>
-  <div class="hero-actions"><a class="btn light" href="#builder">Create your build <span>↗</span></a><a class="btn" href="#how">See how it works</a></div>
-  <div class="hero-visual">
-    <div class="windowbar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="window-title">KONTROLLED / BUILD PREVIEW</span></div>
-    <div class="preview">
-      <div class="preview-card"><div class="preview-label">01 / FRONTEND</div><strong>Your website</strong><p>A polished interface designed around your product and users.</p><div class="preview-foot"><span>index.html</span><span>↗</span></div></div>
-      <div class="preview-card"><div class="preview-label">02 / AUTOMATION</div><strong>Your workflow</strong><p>The n8n logic that powers the experience behind the scenes.</p><div class="preview-foot"><span>workflow.json</span><span>↗</span></div></div>
-    </div>
-  </div>
-</section>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Kontrolled home">
+      <img src="kontrolled-k-mark.png" alt="">
+      <span class="brand-name">Kontrolled<span class="brand-sub">AUTOMATIONS</span></span>
+    </a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="#vision">The vision</a>
+      <a href="#demo">Demo preview</a>
+      <a href="#about">About</a>
+    </nav>
+    <a class="header-link" href="#demo">Explore demo <span aria-hidden="true">↗</span></a>
+    <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
+      <span></span><span></span>
+    </button>
+  </header>
 
-<section class="section wrap" id="builder">
-  <div class="section-head"><div><div class="kicker">01 / Your brief</div><h2>One brief. A complete system.</h2></div><p class="intro">Describe what people should experience and what should happen behind the scenes. Kontrolled turns both into one connected deliverable.</p></div>
-  <div class="builder">
-    <div class="builder-top"><strong>Project builder</strong><span class="step-label">BOTH PROMPTS REQUIRED</span></div>
-    <div class="prompt-grid">
-      <div class="prompt-card">
-        <div class="prompt-head"><b>Website brief</b><span>FRONTEND / 01</span></div>
-        <label for="websitePrompt">WHAT SHOULD THE WEBSITE DO?</label>
-        <textarea id="websitePrompt" placeholder="Describe the website, its audience, pages, features and visual style. Example: A booking site for a local studio with service listings, a booking form and a confirmation screen."></textarea>
-        <div class="microcopy">Tip: mention the pages, user actions and design direction.</div>
+  <main>
+    <section class="hero">
+      <div class="hero-orbit" aria-hidden="true"></div>
+      <div class="eyebrow"><span class="status-dot"></span> EARLY ACCESS <span class="eyebrow-divider">/</span> DEMO STAGE</div>
+      <h1>Ideas deserve<br><em>to work together.</em></h1>
+      <p class="hero-copy">A website is the experience. An automation is the engine. Kontrolled is exploring how to bring both together in one simple, considered workflow.</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="#demo">Explore the demo <span aria-hidden="true">↗</span></a>
+        <a class="button button-quiet" href="#vision">Discover the idea <span aria-hidden="true">↓</span></a>
       </div>
-      <div class="prompt-card">
-        <div class="prompt-head"><b>Workflow brief</b><span>AUTOMATION / 02</span></div>
-        <label for="workflowPrompt">WHAT SHOULD HAPPEN BEHIND THE SCENES?</label>
-        <textarea id="workflowPrompt" placeholder="Describe the automation and how it connects to the website. Example: When a visitor submits the booking form, check availability, save the booking and send a confirmation email."></textarea>
-        <div class="microcopy">Tip: include triggers, integrations, data and expected outcomes.</div>
+      <div class="hero-note"><span class="note-line"></span> A work in progress, built with intention.</div>
+      <a class="scroll-cue" href="#vision" aria-label="Scroll to the next section"><span></span></a>
+    </section>
+
+    <section class="section vision" id="vision">
+      <div class="section-index">01 <span>/</span> THE VISION</div>
+      <div class="vision-layout">
+        <h2>Less busywork.<br><em>More possibility.</em></h2>
+        <div class="vision-copy">
+          <p>Most digital ideas need two things: a clear interface for people and reliable processes working quietly behind it.</p>
+          <p>Kontrolled is being shaped around that connection — making it easier to imagine, create and connect useful digital experiences.</p>
+        </div>
       </div>
-    </div>
-    <div class="builder-bottom">
-      <div class="privacy">One submission creates a paired website and n8n workflow. The generated website should call the workflow using the webhook URL configured by your n8n setup.</div>
-      <button class="generate" id="generateBtn">Generate connected project ↗</button>
-    </div>
-    <div class="status" id="status" role="status" aria-live="polite"></div>
-    <div class="results" id="results">
-      <h3>Your project files are ready.</h3>
-      <p>Download both files. Import the workflow JSON into n8n, configure credentials and activate it. Then deploy the website.</p>
-      <div class="downloads"><a class="download" id="htmlDownload" download="index.html">↓ Download index.html</a><a class="download" id="jsonDownload" download="workflow.json">↓ Download workflow.json</a></div>
-    </div>
-  </div>
-</section>
+      <div class="principles">
+        <article class="principle">
+          <span class="principle-number">01</span>
+          <div><h3>Thoughtful by design</h3><p>Clarity first. Every screen, interaction and detail should have a reason to exist.</p></div>
+          <span class="principle-mark">↗</span>
+        </article>
+        <article class="principle">
+          <span class="principle-number">02</span>
+          <div><h3>Connected at the core</h3><p>Bring the customer-facing experience closer to the systems that power it.</p></div>
+          <span class="principle-mark">↗</span>
+        </article>
+        <article class="principle">
+          <span class="principle-number">03</span>
+          <div><h3>Built to stay simple</h3><p>Useful capability, without unnecessary complexity getting in the way.</p></div>
+          <span class="principle-mark">↗</span>
+        </article>
+      </div>
+    </section>
 
+    <section class="section demo-section" id="demo">
+      <div class="section-index">02 <span>/</span> DEMO PREVIEW</div>
+      <div class="section-heading">
+        <div><h2>Two sides.<br><em>One connected idea.</em></h2></div>
+        <p>This is an early look at the direction of Kontrolled. Features and integrations are still being developed.</p>
+      </div>
+      <div class="demo-grid">
+        <article class="demo-card website-card">
+          <div class="card-top"><span class="card-tag">01 / THE EXPERIENCE</span><span class="card-icon" aria-hidden="true">↗</span></div>
+          <div class="browser-preview" aria-hidden="true">
+            <div class="browser-bar"><i></i><i></i><i></i><span>YOUR IDEA / WEBSITE</span></div>
+            <div class="browser-content">
+              <div class="preview-kicker">MADE FOR PEOPLE</div>
+              <div class="preview-line line-wide"></div><div class="preview-line line-mid"></div>
+              <div class="preview-blocks"><b></b><b></b><b></b></div>
+            </div>
+          </div>
+          <h3>A website that feels like yours.</h3>
+          <p>A clear, considered digital experience shaped around your idea and the people it serves.</p>
+          <span class="card-foot">WEBSITE BUILDER <span>IN DEVELOPMENT</span></span>
+        </article>
+        <article class="demo-card automation-card">
+          <div class="card-top"><span class="card-tag">02 / THE ENGINE</span><span class="card-icon" aria-hidden="true">⌘</span></div>
+          <div class="flow-preview" aria-hidden="true">
+            <div class="flow-node"><span class="flow-node-icon">◈</span><span><b>Trigger</b><small>A new event starts</small></span><i>01</i></div>
+            <div class="flow-connector"></div>
+            <div class="flow-node"><span class="flow-node-icon">✳</span><span><b>Process</b><small>Your workflow responds</small></span><i>02</i></div>
+            <div class="flow-connector"></div>
+            <div class="flow-node"><span class="flow-node-icon">✓</span><span><b>Outcome</b><small>The task gets done</small></span><i>03</i></div>
+          </div>
+          <h3>Work that moves by itself.</h3>
+          <p>Automations designed to connect tools, handle repeatable tasks and keep things moving.</p>
+          <span class="card-foot">AUTOMATION BUILDER <span>IN DEVELOPMENT</span></span>
+        </article>
+      </div>
+      <p class="demo-disclaimer"><span class="status-dot"></span> DEMO MODE — This page presents the product direction. Interactive product features are not available here yet.</p>
+    </section>
 
-<section class="section wrap" id="capabilities">
-  <div class="section-head"><div><div class="kicker">02 / What you get</div><h2>Designed to work as one.</h2></div><p class="intro">The frontend is the experience. The workflow is the engine. The generated project is designed to connect the two.</p></div>
-  <div class="preview" style="padding:0">
-    <div class="preview-card"><div class="preview-label">THE EXPERIENCE</div><strong>A website made for your use case.</strong><p>Purpose-built pages, interface elements and interactions shaped by your brief.</p></div>
-    <div class="preview-card"><div class="preview-label">THE ENGINE</div><strong>An automation built around the experience.</strong><p>An n8n workflow that receives the right data, handles the task and returns the result.</p></div>
-  </div>
-</section>
+    <section class="closing" id="about">
+      <div class="closing-glow" aria-hidden="true"></div>
+      <div class="section-index">03 <span>/</span> WHAT'S NEXT</div>
+      <h2>Good systems start<br>with <em>a better idea.</em></h2>
+      <p>Kontrolled is at the beginning. The goal is simple: make connected digital work feel more natural.</p>
+      <a class="button button-primary" href="https://linktr.ee/kontrolled_" target="_blank" rel="noopener noreferrer">Follow the journey <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
 
-<section class="how" id="how"><div class="wrap">
-  <div class="kicker">03 / How it works</div><h2 style="font-size:clamp(32px,5vw,48px);letter-spacing:-.06em;margin:10px 0 0">One brief. One connected result.</h2>
-  <div class="steps">
-    <div class="step"><small>01 — DESCRIBE</small><h3>Define both sides</h3><p>Explain what visitors should experience and what the automation should do in response.</p></div>
-    <div class="step"><small>02 — GENERATE</small><h3>Create the connection</h3><p>Your combined brief is sent once to n8n, where your generation logic creates the matching files.</p></div>
-    <div class="step"><small>03 — DOWNLOAD</small><h3>Launch your project</h3><p>Download the website HTML and workflow JSON, then configure and deploy them.</p></div>
-  </div>
-</div></section>
-
-<section class="closing wrap"><div class="kicker">MAKE THE IDEA REAL</div><h2>Stop stitching tools together. Start building systems.</h2><p>Your next project can start with two clear descriptions.</p><div style="margin-top:24px"><a class="btn light" href="#builder">Build with Kontrolled ↗</a></div></section>
-</main>
-
-<footer id="contact"><div class="wrap">
-  <div class="foot-top"><div><a class="logo" href="#" aria-label="Kontrolled Automations home"><img src="kontrolled-k-mark.png" alt=""><span class="logo-word">Kontrolled<small>AUTOMATIONS</small></span></a><p class="foot-copy">Thoughtful websites. Useful automations. Connected by design.</p></div>
-  <div class="links">
-    <a href="https://linktr.ee/kontrolled_" target="_blank" rel="noopener">All links ↗</a>
-    <a href="https://linktr.ee/kontrolled_" target="_blank" rel="noopener">GitHub</a>
-    <a href="https://linktr.ee/kontrolled_" target="_blank" rel="noopener">Instagram</a>
-    <a href="https://linktr.ee/kontrolled_" target="_blank" rel="noopener">LinkedIn</a>
-    <a href="https://linktr.ee/kontrolled_" target="_blank" rel="noopener">Discord</a>
-    <a href="https://linktr.ee/kontrolled_" target="_blank" rel="noopener">Email</a>
-  </div></div>
-  <div class="foot-bottom"><span>© <span id="year"></span> Kontrolled. All rights reserved.</span><span>Built for ideas in motion.</span></div>
-</div></footer>
-
-
-
-
-
-<script src="script.js" defer></script>
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="#" aria-label="Kontrolled home">
+      <img src="kontrolled-k-mark.png" alt="">
+      <span class="brand-name">Kontrolled<span class="brand-sub">AUTOMATIONS</span></span>
+    </a>
+    <span class="footer-note">Thoughtful websites. Useful automations. Connected by design.</span>
+    <span class="copyright">© <span id="year"></span> KONTROLLED <i>·</i> DEMO STAGE</span>
+  </footer>
 </body>
 </html>
