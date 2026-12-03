@@ -1,0 +1,82 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+
+async function reservePort() {
+    const { createServer } = await import("node:net");
+    const server = createServer();
+    await new Promise((resolve, reject) => {
+        server.once("error", reject);
+        server.listen(0, "127.0.0.1", resolve);
+    });
+    const port = server.address().port;
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+    return port;
+}
+
+async function waitForHealth(baseUrl, child) {
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+        if (child.exitCode !== null) {
+            throw new Error("Backend process exited before becoming ready.");
+        }
+        try {
+            const response = await fetch(`${baseUrl}/api/health`);
+            if (response.ok) return;
+        } catch {
+            // The server may still be starting.
+        }
+        await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    throw new Error("Backend did not become ready in time.");
+}
+
+test("backend exposes health and protects workflow validation", async t => {
+    const port = await reservePort();
+    const accessToken = "test-kontrolled-access-token";
+    const child = spawn(process.execPath, ["server/index.js"], {
+        cwd: new URL("..", import.meta.url).pathname,
+        env: {
+            ...process.env,
+            NODE_ENV: "test",
+            HOST: "127.0.0.1",
+            PORT: String(port),
+            KONTROLLED_ACCESS_TOKEN: accessToken,
+        },
+        stdio: "ignore",
+    });
+    t.after(async () => {
+        if (child.exitCode === null) {
+            child.kill();
+            await new Promise(resolve => child.once("exit", resolve));
+        }
+    });
+
+    const baseUrl = `http://127.0.0.1:${port}`;
+    await waitForHealth(baseUrl, child);
+
+    const health = await fetch(`${baseUrl}/api/health`);
+    assert.equal(health.status, 200);
+    assert.deepEqual(await health.json(), {
+        ok: true,
+        service: "kontrolled-backend",
+        version: "0.1.0",
+    });
+
+    const denied = await fetch(`${baseUrl}/api/workflows/validate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ workflow: { name: "Test", nodes: [], connections: {} } }),
+    });
+    assert.equal(denied.status, 401);
+
+    const accepted = await fetch(`${baseUrl}/api/workflows/validate`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-Kontrolled-Token": accessToken,
+        },
+        body: JSON.stringify({ workflow: { name: "Test", nodes: [], connections: {} } }),
+    });
+    assert.equal(accepted.status, 200);
+    assert.equal((await accepted.json()).valid, true);
+});
