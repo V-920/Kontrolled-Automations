@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -34,7 +35,7 @@ test("backend exposes health and protects workflow validation", async t => {
     const port = await reservePort();
     const accessToken = "test-kontrolled-access-token";
     const child = spawn(process.execPath, ["server/index.js"], {
-        cwd: new URL("..", import.meta.url).pathname,
+        cwd: fileURLToPath(new URL("..", import.meta.url)),
         env: {
             ...process.env,
             NODE_ENV: "test",

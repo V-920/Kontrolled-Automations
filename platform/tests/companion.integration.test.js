@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -42,7 +43,7 @@ test("Companion proxies generation only for paired, allowed-origin requests", as
     });
     const origin = "https://kontrolled.example";
     const child = spawn(process.execPath, ["companion/index.js"], {
-        cwd: new URL("..", import.meta.url).pathname,
+        cwd: fileURLToPath(new URL("..", import.meta.url)),
         env: {
             ...process.env,
             COMPANION_PORT: String(companionPort),
