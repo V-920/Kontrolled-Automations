@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive demo of Kontrolled's AI-assisted sales follow-up workflow.">
+  <meta name="theme-color" content="#090d18">
+  <title>Sales Follow-Up Engine | Kontrolled</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <nav class="nav wrap">
+    <a class="brand" href="#top" aria-label="Kontrolled home"><span class="brand-mark">K</span><span>kontrolled<span class="brand-dot">.</span></span></a>
+    <div class="nav-links"><a href="#how">How it works</a><a href="#benefits">Benefits</a><a class="nav-cta" href="#demo">Try the demo <span>↗</span></a></div>
+  </nav>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> SALES FOLLOW-UP AUTOMATION</div>
+        <h1>Every lead deserves<br> a <span>timely follow-up.</span></h1>
+        <p class="hero-lede">Turn incoming enquiries into consistent conversations. Kontrolled helps teams prepare relevant follow-ups, keep leads organized, and reduce the work that slips through the cracks.</p>
+        <div class="hero-actions"><a class="button primary" href="#demo">Explore the demo <span>→</span></a><a class="text-link" href="#how">See how it works <span>↓</span></a></div>
+        <div class="trust-row"><div class="avatar-stack"><i>R</i><i>A</i><i>M</i><i>+</i></div><span>Designed for practical, repeatable sales workflows</span></div>
+      </div>
+      <div class="preview-shell" aria-label="Illustrative follow-up dashboard preview">
+        <div class="preview-top"><div class="window-dots"><i></i><i></i><i></i></div><span>WORKFLOW OVERVIEW</span><span class="status-chip"><b></b> READY</span></div>
+        <div class="preview-body">
+          <div class="preview-heading"><div><small>YOUR SALES PIPELINE</small><h2>Follow-up activity</h2></div><span class="date-chip">This week⌄</span></div>
+          <div class="metric-grid"><div class="metric"><span>New enquiries</span><strong>24</strong><small class="positive">↑ 12% <em>vs last week</em></small></div><div class="metric"><span>Follow-ups drafted</span><strong>18</strong><small class="positive">↑ 8% <em>vs last week</em></small></div><div class="metric"><span>Awaiting reply</span><strong>07</strong><small class="muted">Across active leads</small></div></div>
+          <div class="activity-card"><div class="activity-head"><strong>Recent activity</strong><span>View all →</span></div>
+            <div class="activity-row"><div class="activity-icon violet">✉</div><div><b>Follow-up draft prepared</b><small>Northstar Realty · 4 minutes ago</small></div><span class="tag ready">Ready</span></div>
+            <div class="activity-row"><div class="activity-icon blue">↗</div><div><b>New enquiry received</b><small>BrightPath Studio · 26 minutes ago</small></div><span class="tag new">New</span></div>
+            <div class="activity-row"><div class="activity-icon green">✓</div><div><b>Lead marked as replied</b><small>Evergreen Homes · 1 hour ago</small></div><span class="tag done">Updated</span></div>
+          </div>
+          <div class="preview-foot"><span><i></i> Workflow status</span><b>Demo environment</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats wrap" id="benefits">
+      <div><strong>01</strong><span>Consistent follow-up process</span></div><div><strong>02</strong><span>More relevant first drafts</span></div><div><strong>03</strong><span>Clearer lead visibility</span></div><div><strong>04</strong><span>Less repetitive admin</span></div>
+    </section>
+
+    <section class="section wrap" id="how">
+      <div class="section-heading"><div class="eyebrow">A SIMPLE WORKFLOW</div><h2>From enquiry to<br><span>next best action.</span></h2><p>A clear process helps your team respond thoughtfully without rebuilding the same steps every time.</p></div>
+      <div class="steps">
+        <article class="step-card"><div class="step-number">01</div><div class="step-icon">↘</div><h3>Capture the lead</h3><p>Collect the enquiry details and the context your team needs to respond.</p></article>
+        <article class="step-card"><div class="step-number">02</div><div class="step-icon">✳</div><h3>Prepare a draft</h3><p>Use the lead's stated needs to create a useful, personalized starting point.</p></article>
+        <article class="step-card"><div class="step-number">03</div><div class="step-icon">✓</div><h3>Review and follow up</h3><p>Review the message, choose the next step, and keep the lead record updated.</p></article>
+      </div>
+    </section>
+
+    <section class="demo-section" id="demo">
+      <div class="demo-layout wrap">
+        <div class="demo-copy"><div class="eyebrow">INTERACTIVE PREVIEW</div><h2>See a follow-up<br><span>take shape.</span></h2><p>Enter fictional lead details and generate a sample message. This preview runs in your browser and does not send email or contact anyone.</p><div class="demo-note"><span>ⓘ</span><p><b>Demo mode</b><br>This is a front-end illustration. A live workflow would require a configured backend, approved AI provider, and email integration.</p></div></div>
+        <div class="demo-card">
+          <div class="demo-card-head"><div><span class="mini-label">MESSAGE BUILDER</span><h3>New follow-up draft</h3></div><span class="sparkle">✦</span></div>
+          <form id="followupForm">
+            <div class="field-row"><label>Lead name<input id="leadName" name="leadName" placeholder="e.g. Aditi" maxlength="60" required></label><label>Business name<input id="businessName" name="businessName" placeholder="e.g. Apex Realty" maxlength="80" required></label></div>
+            <label>What are they looking for?<textarea id="leadNeed" name="leadNeed" placeholder="e.g. A better way to manage property enquiries and follow-ups" maxlength="500" required></textarea></label>
+            <label>Message tone<select id="messageTone" name="messageTone"><option value="professional">Professional</option><option value="friendly">Friendly</option><option value="concise">Concise</option></select></label>
+            <button class="button primary generate" type="submit">Generate sample draft <span>✦</span></button>
+          </form>
+          <div class="output" aria-live="polite"><div class="output-head"><span><i></i> SAMPLE FOLLOW-UP</span><button type="button" id="copyButton" disabled>Copy text</button></div><p id="draftOutput">Your generated follow-up will appear here.</p><div class="output-foot" id="outputStatus">Waiting for sample details</div></div>
+        </div>
+      </div>
+    </section>
+    <section class="closing wrap"><div><div class="eyebrow">BUILD BETTER SYSTEMS</div><h2>Make the next step<br><span>easier to manage.</span></h2></div><a class="button secondary" href="#demo">Try the interactive demo ↑</a></section>
+  </main>
+  <footer class="footer wrap"><a class="brand" href="#top"><span class="brand-mark">K</span><span>kontrolled<span class="brand-dot">.</span></span></a><span>© 2026 Kontrolled Automations · Demo experience</span><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>
