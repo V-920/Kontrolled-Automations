@@ -110,7 +110,11 @@ test("local deployment response includes the validated n8n editor URL", async t 
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON.stringify({ data: [] }));
     });
-    const n8nPort = await listen(n8n);
+    const n8nPort = 5678;
+    await new Promise((resolve, reject) => {
+        n8n.once("error", reject);
+        n8n.listen(n8nPort, "127.0.0.1", resolve);
+    });
     const companionPort = await new Promise(resolve => {
         const probe = createServer();
         probe.listen(0, "127.0.0.1", () => {
