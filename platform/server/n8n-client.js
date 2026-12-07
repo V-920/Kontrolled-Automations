@@ -153,7 +153,7 @@ function requestJson(target, options, pinnedAddress) {
 }
 
 async function n8nRequest(baseUrl, apiKey, path, options = {}, pinnedAddress = null) {
-    const target = new URL(\`\${baseUrl}/api/v1\${path}\`);
+    const target = new URL(`${baseUrl}/api/v1${path}`);
     if (pinnedAddress && target.protocol !== "https:") {
         throw new Error("Pinned remote n8n connections must use HTTPS.");
     }
@@ -187,8 +187,8 @@ async function n8nRequest(baseUrl, apiKey, path, options = {}, pinnedAddress = n
         throw new Error("n8n redirected the API request. Check the instance URL and reverse-proxy configuration.");
     }
     if (response.status < 200 || response.status >= 300) {
-        const detail = data.message || data.error || \`HTTP \${response.status}\`;
-        throw new Error(\`n8n API error: \${String(detail).slice(0, 240)}\`);
+        const detail = data.message || data.error || `HTTP ${response.status}`;
+        throw new Error(`n8n API error: ${String(detail).slice(0, 240)}`);
     }
     return data;
 }
