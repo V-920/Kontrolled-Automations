@@ -18,3 +18,16 @@ test('local companion only accepts loopback n8n', () => {
 test('local connection mode validates loopback without applying remote DNS restrictions', async () => {
     await assert.rejects(() => testN8nConnection('http://192.168.1.10:5678', 'a-valid-api-key-value', { allowLocal: true }), /localhost/);
 });
+
+test('rejects IPv4-mapped IPv6 loopback destinations', () => {
+    assert.throws(() => validateRemoteInstanceUrl('https://[::ffff:127.0.0.1]'), /Private or reserved IP/);
+});
+
+test('rejects reserved IPv4 destinations', () => {
+    assert.throws(() => validateRemoteInstanceUrl('https://224.0.0.1'), /Private or reserved IP/);
+    assert.throws(() => validateRemoteInstanceUrl('https://192.0.2.10'), /Private or reserved IP/);
+});
+
+test('rejects special-purpose IPv6 destinations', () => {
+    assert.throws(() => validateRemoteInstanceUrl('https://[2001:db8::1]'), /Private or reserved IP/);
+});

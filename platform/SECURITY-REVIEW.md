@@ -1,0 +1,56 @@
+# Kontrolled security review — 7 December 2026
+
+This is an engineering review of the current development MVP, not a penetration test, certification, or approval for public multi-customer use.
+
+## Controls currently implemented
+
+### Hosted backend
+- The backend access token is compared using a timing-safe comparison.
+- Deployment and remote connection routes require the backend token.
+- Workflow structure validation is read-only and intentionally does not require the deployment token; it accepts bounded JSON input and does not deploy or access credentials.
+- Remote n8n connections require HTTPS, reject local/private/reserved destinations, resolve DNS before connecting, and pin the verified address for both connection testing and later deployment.
+- The original remote hostname remains in use for TLS certificate verification.
+- n8n API responses are size-limited and requests have a timeout.
+- Newly created workflows are inactive.
+
+### Local Companion
+- The Companion binds to loopback (127.0.0.1) rather than a public interface.
+- Mutating routes require the Companion pairing token.
+- Browser origins are checked against the configured allowlist.
+- Local n8n URLs are restricted to loopback.
+- Generator responses are size-limited and generation has a timeout.
+
+### Browser interface
+- Workflow validation errors are shown before deployment.
+- Imported and generated workflows require validation and an explicit review confirmation.
+- Companion addresses are restricted to loopback URLs before the pairing token is sent.
+- Website HTML previews run in a sandboxed iframe without script or same-origin permissions.
+
+## Known limitations and launch blockers
+
+- The backend still uses a shared access token, not individual user accounts or per-user authorization.
+- Remote n8n API keys are held in process memory for up to 30 minutes. There is no production credential vault, per-user ownership model, or audit trail.
+- The Companion uses a shared pairing token. There is no device registry, per-device revocation, or account-bound pairing.
+- The public validation endpoint and token-check endpoint do not yet have a production-grade rate limiter or abuse controls.
+- The app has no durable customer database, backup/recovery system, monitoring/alerting, or incident-response process.
+- The generated workflow is structurally checked, not semantically proven safe. Users must inspect every node, configure credentials inside n8n, test with non-sensitive data, and activate manually.
+- The website generator is a separate integration and is not supplied by the AI Workflow Factory.
+- No independent penetration test or formal security assessment has been performed.
+- Commercial launch requires review of n8n licensing/OEM terms, privacy obligations, and applicable legal requirements.
+
+## Safe demo rules
+
+1. Keep access limited to people explicitly invited by the project owner.
+2. Do not ask testers for production credentials, customer data, or sensitive personal information.
+3. Use a dedicated test workspace and non-sensitive sample data.
+4. Never paste access tokens, API keys, passwords, or encryption keys into bug reports or chat.
+5. Keep n8n editor, local API, Docker socket, and Companion port off the public internet.
+6. Review every generated workflow before activating it.
+
+## Re-check after changes
+
+- Run npm ci and npm test from platform/.
+- Test remote connection and deployment against a dedicated HTTPS n8n test instance.
+- Test local pairing, generation, validation, and deployment with the Companion.
+- Verify invalid workflows remain blocked and imported JSON can be reviewed and deployed.
+- Revisit this document whenever authentication, connection storage, or network access changes.

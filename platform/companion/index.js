@@ -28,13 +28,35 @@ const ALLOWED_ORIGINS = new Set([...DEFAULT_ORIGINS, ...CONFIGURED_ORIGINS]);
 function reply(res, status, data) { res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": res.allowedOrigin || "null", "Vary": "Origin", "Access-Control-Allow-Headers": "Content-Type, X-Companion-Token", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "X-Content-Type-Options": "nosniff" }); res.end(JSON.stringify(data)); }
 function same(a, b) { if (!a || !b)
     return false; const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); }
-function body(req) { return new Promise((resolve, reject) => { let raw = ""; req.on("data", c => { raw += c; if (raw.length > 1500000)
-    reject(new Error("Request too large.")); }); req.on("end", () => { try {
-    resolve(raw ? JSON.parse(raw) : {});
+function body(req) {
+    return new Promise((resolve, reject) => {
+        let raw = "";
+        let size = 0;
+        let tooLarge = false;
+
+        req.on("data", chunk => {
+            size += chunk.length;
+            if (size > 1_500_000) {
+                tooLarge = true;
+                raw = "";
+                return;
+            }
+            if (!tooLarge) raw += chunk;
+        });
+        req.on("end", () => {
+            if (tooLarge) {
+                reject(new Error("Request too large."));
+                return;
+            }
+            try {
+                resolve(raw ? JSON.parse(raw) : {});
+            } catch {
+                reject(new Error("Invalid JSON."));
+            }
+        });
+        req.on("error", reject);
+    });
 }
-catch {
-    reject(new Error("Invalid JSON."));
-} }); req.on("error", reject); }); }
 const server = http.createServer(async (req, res) => {
     const origin = req.headers.origin;
     if (origin && !ALLOWED_ORIGINS.has(origin))

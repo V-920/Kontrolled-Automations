@@ -77,6 +77,14 @@ test("Companion proxies generation only for paired, allowed-origin requests", as
     });
     assert.equal(unauthorized.status, 401);
 
+    const oversized = await fetch(`${base}/generate`, {
+        method: "POST",
+        headers: { Origin: origin, "Content-Type": "application/json", "X-Companion-Token": "test-companion-token" },
+        body: "x".repeat(1_500_001),
+    });
+    assert.equal(oversized.status, 400);
+    assert.match((await oversized.json()).error, /too large/i);
+
     const response = await fetch(`${base}/generate`, {
         method: "POST",
         headers: { Origin: origin, "Content-Type": "application/json", "X-Companion-Token": "test-companion-token" },
