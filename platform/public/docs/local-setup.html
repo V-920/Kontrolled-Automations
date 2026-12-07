@@ -105,6 +105,19 @@
      .
     </p>
     <h2>
+     Hosted dashboard + local Companion (Render)
+    </h2>
+    <p>
+     If your dashboard is hosted on Render but n8n runs on this computer, configure the Companion to trust the exact dashboard origin. In your private <code>platform/.env</code>, set <code>KONTROLLED_APP_ORIGINS</code> to the dashboard origin only: scheme + hostname + optional port, with no page path and no trailing slash. For example:
+    </p>
+    <pre><code>KONTROLLED_APP_ORIGINS=https://your-service.onrender.com</code></pre>
+    <p>
+     Replace the example with your actual Render dashboard origin. Do not put this value in a public code file if you consider your deployment address private. Keep <code>COMPANION_TOKEN</code>, <code>LOCAL_N8N_API_KEY</code>, <code>GENERATOR_WEBHOOK_SECRET</code> and other credentials only in your ignored local <code>.env</code>. The Render backend needs its own <code>KONTROLLED_ACCESS_TOKEN</code>; do not copy local n8n credentials to Render.
+    </p>
+    <p>
+     After changing <code>.env</code>, stop and restart the Companion so it reloads the configuration. Keep the Companion terminal open. In the hosted dashboard, enter the Companion pairing token (the value of <code>COMPANION_TOKEN</code>) and select <strong>Connect local companion</strong>. The browser may ask permission to access a local network service; allow it for the dashboard if prompted. The Companion binds to loopback and should not be exposed directly to the public internet.
+    </p>
+    <h2>
      4. Start Kontrolled
     </h2>
     <pre><code>npm start</code></pre>
