@@ -5,6 +5,9 @@
     const tokenInput = $('accessToken');
     if (tokenInput)
         tokenInput.value = sessionStorage.getItem('kontrolledAccessToken') || '';
+    const instanceUrlInput = $('instanceUrl'), apiKeyInput = $('apiKey');
+    if (instanceUrlInput)
+        instanceUrlInput.value = sessionStorage.getItem('kontrolledN8nInstanceUrl') || '';
     generateBtn.disabled = true;
     const year = $('year');
     if (year)
@@ -13,6 +16,50 @@
     prompt.addEventListener('input', count);
     count();
     const setStatus = (id, message, type = '') => { const el = $(id); el.textContent = message; el.className = `status ${type}`.trim(); };
+    function openDeploymentTab() {
+        // Open synchronously from the click gesture so popup blockers allow the tab.
+        const tab = window.open('about:blank', '_blank');
+        if (tab) {
+            tab.opener = null;
+            try {
+                tab.document.title = 'Opening n8n';
+                tab.document.body.textContent = 'Deployment in progress. This tab will open n8n when deployment succeeds.';
+            } catch { /* The browser may restrict access to the temporary tab. */ }
+        }
+        return tab;
+    }
+    function finishDeploymentTab(tab, editorUrl, local, statusId, message) {
+        let destination;
+        try {
+            const url = new URL(editorUrl);
+            const localHosts = ['127.0.0.1', 'localhost', '[::1]'];
+            if (local) {
+                if (!['http:', 'https:'].includes(url.protocol) || !localHosts.includes(url.hostname) || (url.port && url.port !== '5678') || url.username || url.password || url.search || url.hash)
+                    throw new Error('The local n8n editor address was not a valid loopback URL.');
+            } else if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
+                throw new Error('The remote n8n editor address was not a valid HTTPS URL.');
+            }
+            destination = url.href;
+        } catch (error) {
+            if (tab && !tab.closed) tab.close();
+            setStatus(statusId, `Deployment succeeded, but n8n could not be opened automatically: ${error.message}`, 'success');
+            return;
+        }
+        if (tab && !tab.closed) {
+            tab.location.replace(destination);
+            setStatus(statusId, message, 'success');
+            return;
+        }
+        const el = $(statusId);
+        setStatus(statusId, `${message} Your browser blocked the new tab.`, 'success');
+        const link = document.createElement('a');
+        link.href = destination;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Open n8n';
+        link.style.marginLeft = '8px';
+        el.append(document.createTextNode(' '), link);
+    }
     const token = () => { const value = (tokenInput?.value || sessionStorage.getItem('kontrolledAccessToken') || '').trim(); if (value)
         sessionStorage.setItem('kontrolledAccessToken', value); return value; };
     async function api(path, body = {}, { authenticated = true } = {}) {
@@ -136,8 +183,13 @@
     async function getValidatedWorkflow() { const ok = await validateCurrent(true); if (!ok)
         throw new Error('Fix workflow validation issues before deployment.'); if (!workflowReviewed)
         throw new Error('Review the workflow and confirm before deploying.'); return workflow; }
+    instanceUrlInput.addEventListener('input', () => { sessionStorage.setItem('kontrolledN8nInstanceUrl', instanceUrlInput.value.trim()); remoteConnectionId = null; $('deployRemoteBtn').disabled = true; setStatus('remoteStatus', 'Instance URL changed. Test the connection again before deploying.', 'info'); });
+    apiKeyInput.addEventListener('input', () => { remoteConnectionId = null; $('deployRemoteBtn').disabled = true; setStatus('remoteStatus', 'API key changed. Test the connection again before deploying.', 'info'); });
     $('connectRemoteBtn').addEventListener('click', async () => { remoteConnectionId = null; $('deployRemoteBtn').disabled = true; setStatus('remoteStatus', 'Testing connection…', 'info'); try {
-        const data = await api('/api/connections/test', { instanceUrl: $('instanceUrl').value.trim(), apiKey: $('apiKey').value });
+        const instanceUrl = instanceUrlInput.value.trim(), apiKey = apiKeyInput.value;
+        const data = await api('/api/connections/test', { instanceUrl, apiKey });
+        if (instanceUrlInput.value.trim() !== instanceUrl || apiKeyInput.value !== apiKey)
+            throw new Error('Connection details changed while testing. Test the updated details again.');
         remoteConnectionId = data.connectionId;
         setStatus('remoteStatus', `Connected successfully. n8n API responded. ${data.note || ''}`, 'success');
         $('deployRemoteBtn').disabled = false;
@@ -145,19 +197,29 @@
     catch (e) {
         setStatus('remoteStatus', e.message, 'error');
     } });
-    $('deployRemoteBtn').addEventListener('click', async () => { try {
-        const w = await getValidatedWorkflow();
+    $('deployRemoteBtn').addEventListener('click', async () => {
+        const tab = openDeploymentTab();
         $('deployRemoteBtn').disabled = true;
-        setStatus('remoteStatus', 'Installing workflow…', 'info');
-        const data = await api('/api/deploy/remote', { connectionId: remoteConnectionId, workflow: w });
-        setStatus('remoteStatus', `${data.message} Workflow ID: ${data.workflowId || 'created'}`, 'success');
-    }
-    catch (e) {
-        setStatus('remoteStatus', e.message, 'error');
-    }
-    finally {
-        $('deployRemoteBtn').disabled = !remoteConnectionId;
-    } });
+        try {
+            const w = await getValidatedWorkflow();
+            setStatus('remoteStatus', 'Installing workflow…', 'info');
+            const data = await api('/api/deploy/remote', { connectionId: remoteConnectionId, workflow: w });
+            finishDeploymentTab(tab, data.editorUrl, false, 'remoteStatus', `${data.message} Workflow ID: ${data.workflowId || 'created'}`);
+        } catch (e) {
+            if (tab && !tab.closed) tab.close();
+            setStatus('remoteStatus', e.message, 'error');
+        } finally {
+            $('deployRemoteBtn').disabled = !remoteConnectionId;
+        }
+    });
+    const resetLocalConnection = () => {
+        localConnected = false;
+        generateBtn.disabled = true;
+        $('deployLocalBtn').disabled = true;
+        setStatus('localStatus', 'Companion details changed. Reconnect before generating or deploying.', 'info');
+    };
+    $('companionUrl').addEventListener('input', resetLocalConnection);
+    $('companionToken').addEventListener('input', resetLocalConnection);
     $('connectLocalBtn').addEventListener('click', async () => { localConnected = false; generateBtn.disabled = true; $('deployLocalBtn').disabled = true; setStatus('localStatus', 'Checking the local companion…', 'info'); try {
         const base = getCompanionBase().replace(/\/$/, '');
         const health = await fetch(`${base}/health`);
@@ -176,21 +238,23 @@
         generateBtn.disabled = true;
         setStatus('localStatus', `${e.message} See the local setup guide if this is your first time.`, 'error');
     } });
-    $('deployLocalBtn').addEventListener('click', async () => { try {
-        const w = await getValidatedWorkflow();
+    $('deployLocalBtn').addEventListener('click', async () => {
+        const tab = openDeploymentTab();
         $('deployLocalBtn').disabled = true;
-        setStatus('localStatus', 'Installing workflow locally…', 'info');
-        const base = getCompanionBase().replace(/\/$/, '');
-        const response = await fetch(`${base}/deploy`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Companion-Token': $('companionToken').value }, body: JSON.stringify({ workflow: w }) });
-        const data = await response.json();
-        if (!response.ok)
-            throw new Error(data.error || 'Local deployment failed.');
-        setStatus('localStatus', `${data.message} Workflow ID: ${data.workflowId || 'created'}`, 'success');
-    }
-    catch (e) {
-        setStatus('localStatus', e.message, 'error');
-    }
-    finally {
-        $('deployLocalBtn').disabled = !localConnected;
-    } });
+        try {
+            const w = await getValidatedWorkflow();
+            setStatus('localStatus', 'Installing workflow locally…', 'info');
+            const base = getCompanionBase().replace(/\/$/, '');
+            const response = await fetch(`${base}/deploy`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Companion-Token': $('companionToken').value }, body: JSON.stringify({ workflow: w }) });
+            const data = await response.json();
+            if (!response.ok)
+                throw new Error(data.error || 'Local deployment failed.');
+            finishDeploymentTab(tab, data.editorUrl, true, 'localStatus', `${data.message} Workflow ID: ${data.workflowId || 'created'}`);
+        } catch (e) {
+            if (tab && !tab.closed) tab.close();
+            setStatus('localStatus', e.message, 'error');
+        } finally {
+            $('deployLocalBtn').disabled = !localConnected;
+        }
+    });
 })();
