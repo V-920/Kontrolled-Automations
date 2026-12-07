@@ -97,8 +97,15 @@ npm run format
 npm run format:check
 ```
 
+## Security review
+
+See [SECURITY-REVIEW.md](SECURITY-REVIEW.md) for implemented controls, known limitations, safe demo rules, and the remaining launch blockers. This is an engineering review, not a penetration test or production security certification.
+
+Workflow validation is intentionally read-only and does not require the shared deployment token. Remote connection and deployment routes remain protected.
+
 ## Tests
 
 ```bash
+npm ci
 npm test
 ```
