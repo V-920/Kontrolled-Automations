@@ -165,6 +165,7 @@
         const lower = message.toLowerCase();
         const rules = helpByStatus[id] || {};
         if (/403|origin is not allowed/.test(lower)) return rules.origin || "The browser origin is not allowed. Check the Companion's allowed-origin configuration.";
+        if (/n8n.{0,30}401|401.{0,30}n8n|api key.{0,30}(invalid|incorrect|unauthorized)/.test(lower)) return "The n8n instance rejected its API key. Recheck the key in the n8n instance settings, update it in Kontrolled and test the connection again.";
         if (/401|token missing|token is missing|incorrect|unauthorized/.test(lower)) return rules.token || "Authentication failed. Check the relevant token or API key and reconnect.";
         if (/webhook|production url|could not reach|http 404|not configured/.test(lower)) return rules.webhook || "Check that the correct n8n webhook is configured and active.";
         if (/90 seconds|timeout|timed out/.test(lower)) return rules.timeout || "Check the n8n execution log and try again after resolving the timeout.";
