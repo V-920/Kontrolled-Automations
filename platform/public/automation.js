@@ -34,7 +34,7 @@
     function getCompanionBase() {
         let url;
         try {
-            url = new URL(getCompanionBase());
+            url = new URL($('companionUrl').value.trim());
         } catch {
             throw new Error('Enter a valid local Companion address.');
         }
