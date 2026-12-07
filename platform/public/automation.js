@@ -15,14 +15,20 @@
     const setStatus = (id, message, type = '') => { const el = $(id); el.textContent = message; el.className = `status ${type}`.trim(); };
     const token = () => { const value = (tokenInput?.value || sessionStorage.getItem('kontrolledAccessToken') || '').trim(); if (value)
         sessionStorage.setItem('kontrolledAccessToken', value); return value; };
-    async function api(path, body = {}) {
-        const t = token();
-        if (!t)
-            throw new Error('Open Developer access settings and enter your backend access token first.');
-        const response = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Kontrolled-Token': t }, body: JSON.stringify(body) });
+    async function api(path, body = {}, { authenticated = true } = {}) {
+        const headers = { 'Content-Type': 'application/json' };
+        if (authenticated) {
+            const t = token();
+            if (!t)
+                throw new Error('Deployment access is required for this action. Open Developer access settings and enter your backend access token.');
+            headers['X-Kontrolled-Token'] = t;
+        }
+        const response = await fetch(path, { method: 'POST', headers, body: JSON.stringify(body) });
         const data = await response.json().catch(() => ({ error: 'The server returned an unreadable response.' }));
-        if (!response.ok)
-            throw new Error(data.error || `Request failed (${response.status}).`);
+        if (!response.ok) {
+            const details = Array.isArray(data.errors) ? data.errors.join('\\n') : '';
+            throw new Error([data.error, details].filter(Boolean).join('\\n') || `Request failed (${response.status}).`);
+        }
         return data;
     }
     function parseWorkflow(value) { if (typeof value === 'string')
@@ -72,7 +78,7 @@
     $('validateBtn').addEventListener('click', () => validateCurrent(true));
     async function validateCurrent(show) { try {
         workflow = parseWorkflow(workflowBox.value);
-        const data = await api('/api/workflows/validate', { workflow });
+        const data = await api('/api/workflows/validate', { workflow }, { authenticated: false });
         if (!data.valid)
             throw new Error((data.errors || ['Workflow validation failed.']).join('\n'));
         workflow = data.workflow || workflow;
@@ -84,8 +90,9 @@
     }
     catch (e) {
         $('workflowSummary').classList.remove('hidden');
-        $('workflowSummary').innerHTML = `<strong style="color:var(--red)">Validation needs attention</strong><p>${escapeHtml(e.message).replace(/\n/g, '<br>')}</p>`;
-        setStatus('validationStatus', e.message, 'error');
+        const issues = String(e.message || 'Workflow validation failed.').split('\\n').filter(Boolean);
+        $('workflowSummary').innerHTML = `<strong style="color:var(--red)">Workflow needs fixes before deployment</strong><p>Your workflow is still in the editor. Fix these issues and validate again:</p><ol>${issues.map(issue => `<li>${escapeHtml(issue)}</li>`).join('')}</ol>`;
+        setStatus('validationStatus', `${issues.length} validation issue(s) found. Review the editor for details.`, 'error');
         if (show)
             workflow = null;
         return false;
