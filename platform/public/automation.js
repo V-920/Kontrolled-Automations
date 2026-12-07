@@ -186,7 +186,10 @@
     instanceUrlInput.addEventListener('input', () => { sessionStorage.setItem('kontrolledN8nInstanceUrl', instanceUrlInput.value.trim()); remoteConnectionId = null; $('deployRemoteBtn').disabled = true; setStatus('remoteStatus', 'Instance URL changed. Test the connection again before deploying.', 'info'); });
     apiKeyInput.addEventListener('input', () => { remoteConnectionId = null; $('deployRemoteBtn').disabled = true; setStatus('remoteStatus', 'API key changed. Test the connection again before deploying.', 'info'); });
     $('connectRemoteBtn').addEventListener('click', async () => { remoteConnectionId = null; $('deployRemoteBtn').disabled = true; setStatus('remoteStatus', 'Testing connection…', 'info'); try {
-        const data = await api('/api/connections/test', { instanceUrl: $('instanceUrl').value.trim(), apiKey: $('apiKey').value });
+        const instanceUrl = instanceUrlInput.value.trim(), apiKey = apiKeyInput.value;
+        const data = await api('/api/connections/test', { instanceUrl, apiKey });
+        if (instanceUrlInput.value.trim() !== instanceUrl || apiKeyInput.value !== apiKey)
+            throw new Error('Connection details changed while testing. Test the updated details again.');
         remoteConnectionId = data.connectionId;
         setStatus('remoteStatus', `Connected successfully. n8n API responded. ${data.note || ''}`, 'success');
         $('deployRemoteBtn').disabled = false;
@@ -209,6 +212,14 @@
             $('deployRemoteBtn').disabled = !remoteConnectionId;
         }
     });
+    const resetLocalConnection = () => {
+        localConnected = false;
+        generateBtn.disabled = true;
+        $('deployLocalBtn').disabled = true;
+        setStatus('localStatus', 'Companion details changed. Reconnect before generating or deploying.', 'info');
+    };
+    $('companionUrl').addEventListener('input', resetLocalConnection);
+    $('companionToken').addEventListener('input', resetLocalConnection);
     $('connectLocalBtn').addEventListener('click', async () => { localConnected = false; generateBtn.disabled = true; $('deployLocalBtn').disabled = true; setStatus('localStatus', 'Checking the local companion…', 'info'); try {
         const base = getCompanionBase().replace(/\/$/, '');
         const health = await fetch(`${base}/health`);
