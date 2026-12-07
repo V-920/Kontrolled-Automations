@@ -251,7 +251,7 @@ async function handleApi(req, res, url) {
         const created = await createN8nWorkflow(connection.baseUrl, connection.apiKey, payload, {
             resolvedAddress: connection.resolvedAddress,
         });
-        return send(res, 201, { deployed: true, workflowId: created.id || created.data?.id || null, workflowName: created.name || payload.name, active: false, message: "Workflow created in your n8n instance. Review it and activate it inside n8n when ready." });
+        return send(res, 201, { deployed: true, workflowId: created.id || created.data?.id || null, workflowName: created.name || payload.name, editorUrl: connection.baseUrl, active: false, message: "Workflow created in your n8n instance. Review it and activate it inside n8n when ready." });
     }
     return send(res, 404, { error: "API route not found." });
 }
