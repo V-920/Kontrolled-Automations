@@ -26,8 +26,8 @@
         const response = await fetch(path, { method: 'POST', headers, body: JSON.stringify(body) });
         const data = await response.json().catch(() => ({ error: 'The server returned an unreadable response.' }));
         if (!response.ok) {
-            const details = Array.isArray(data.errors) ? data.errors.join('\\n') : '';
-            throw new Error([data.error, details].filter(Boolean).join('\\n') || `Request failed (${response.status}).`);
+            const details = Array.isArray(data.errors) ? data.errors.join('\n') : '';
+            throw new Error([data.error, details].filter(Boolean).join('\n') || `Request failed (${response.status}).`);
         }
         return data;
     }
@@ -90,7 +90,7 @@
     }
     catch (e) {
         $('workflowSummary').classList.remove('hidden');
-        const issues = String(e.message || 'Workflow validation failed.').split('\\n').filter(Boolean);
+        const issues = String(e.message || 'Workflow validation failed.').split('\n').filter(Boolean);
         $('workflowSummary').innerHTML = `<strong style="color:var(--red)">Workflow needs fixes before deployment</strong><p>Your workflow is still in the editor. Fix these issues and validate again:</p><ol>${issues.map(issue => `<li>${escapeHtml(issue)}</li>`).join('')}</ol>`;
         setStatus('validationStatus', `${issues.length} validation issue(s) found. Review the editor for details.`, 'error');
         if (show)
