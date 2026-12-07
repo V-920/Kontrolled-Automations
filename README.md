@@ -11,7 +11,7 @@ Kontrolled is a project for building and deploying n8n automations, with a separ
 
 ## Getting started
 
-Read [the platform setup guide](platform/README.md) before running the application. For a hosted Render dashboard with n8n running locally, follow the [hosted dashboard + local Companion guide](platform/public/docs/local-setup.html). See the [demo readiness checklist](platform/DEMO-READINESS.md) before inviting testers and use the [bug report template](platform/BUG-REPORT-TEMPLATE.md) to report issues.
+Read [the platform setup guide](platform/README.md) before running the application. For a hosted Render dashboard with n8n running locally, follow the [hosted dashboard + local Companion guide](platform/public/docs/local-setup.html). See the [demo readiness checklist](platform/DEMO-READINESS.md) and [MVP security review](platform/SECURITY-REVIEW.md) before inviting testers. Use the [bug report template](platform/BUG-REPORT-TEMPLATE.md) to report issues.
 
 Requirements: Node.js 20.11 or newer. Copy `platform/.env.example` to `platform/.env`, fill in your own values, then run:
 
