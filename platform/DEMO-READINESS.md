@@ -43,6 +43,14 @@ This checklist is for a controlled demo/beta using the current development MVP. 
 - [ ] Activate only after manual review and successful testing.
 - [ ] Test one workflow with an external integration using a dedicated test account.
 
+### Security and workflow review checks
+- [ ] Remote n8n connection and deployment use the same verified public DNS address for the temporary connection.
+- [ ] Remote HTTPS certificate validation still uses the requested hostname.
+- [ ] A reserved or private IP address is rejected as a remote n8n destination.
+- [ ] A non-loopback Companion address is rejected before the pairing token is sent.
+- [ ] Imported workflow JSON can be validated, explicitly reviewed, and deployed.
+- [ ] Editing a workflow after review clears the review confirmation.
+
 ### Failure-path checks
 - [ ] Wrong backend token produces a clear access error.
 - [ ] Wrong Companion token produces a clear pairing error.
