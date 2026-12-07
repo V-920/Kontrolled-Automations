@@ -96,7 +96,7 @@ export function validateLocalInstanceUrl(value) {
     } catch {
         throw new Error("Enter a valid local n8n URL.");
     }
-    const allowedHosts = new Set(["127.0.0.1", "localhost", "[::1]");
+    const allowedHosts = new Set(["127.0.0.1", "localhost", "[::1]"]);
     if (!allowedHosts.has(url.hostname) || !["http:", "https:"].includes(url.protocol)) {
         throw new Error("The companion only accepts n8n running on this computer (localhost).");
     }
