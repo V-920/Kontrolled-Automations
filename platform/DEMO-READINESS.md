@@ -36,11 +36,12 @@ This checklist is for a controlled demo/beta using the current development MVP. 
 - [ ] Generate a simple manual-trigger workflow.
 - [ ] Review generated JSON and setup checklist.
 - [ ] Validate the workflow.
-- [ ] Deploy it locally and confirm it appears in n8n inactive.
+- [ ] Deploy it locally, confirm a new tab opens to the configured local n8n editor, and confirm the workflow appears inactive.
 - [ ] Inspect every node and connection.
 - [ ] Test only with non-sensitive sample data and a test workspace.
 - [ ] Configure required credentials inside n8n.
 - [ ] Activate only after manual review and successful testing.
+- [ ] Deploy to a connected remote n8n instance and confirm a new tab opens to that instance after successful deployment.
 - [ ] Test one workflow with an external integration using a dedicated test account.
 
 ### Security and workflow review checks
