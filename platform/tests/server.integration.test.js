@@ -63,21 +63,29 @@ test("backend exposes health and protects workflow validation", async t => {
         version: "0.1.0",
     });
 
-    const denied = await fetch(`${baseUrl}/api/workflows/validate`, {
+    const accepted = await fetch(`${baseUrl}/api/workflows/validate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ workflow: { name: "Test", nodes: [], connections: {} } }),
     });
-    assert.equal(denied.status, 401);
-
-    const accepted = await fetch(`${baseUrl}/api/workflows/validate`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "X-Kontrolled-Token": accessToken,
-        },
-        body: JSON.stringify({ workflow: { name: "Test", nodes: [], connections: {} } }),
-    });
     assert.equal(accepted.status, 200);
     assert.equal((await accepted.json()).valid, true);
+
+    const invalid = await fetch(`${baseUrl}/api/workflows/validate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ workflow: { name: "Broken", nodes: [{ name: "Needs setup", type: "n8n-nodes-base.set" }], connections: { Missing: {} } } }),
+    });
+    assert.equal(invalid.status, 422);
+    const invalidBody = await invalid.json();
+    assert.equal(invalidBody.valid, false);
+    assert.ok(invalidBody.errors.some(error => error.includes("Needs setup")));
+    assert.ok(invalidBody.errors.some(error => error.includes("Missing")));
+
+    const protectedRoute = await fetch(`${baseUrl}/api/connections/test`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ instanceUrl: "https://example.com", apiKey: "test-api-key-123456" }),
+    });
+    assert.equal(protectedRoute.status, 401);
 });
