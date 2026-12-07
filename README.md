@@ -11,7 +11,7 @@ Kontrolled is a project for building and deploying n8n automations, with a separ
 
 ## Getting started
 
-Read [the platform setup guide](platform/README.md) before running the application.
+Read [the platform setup guide](platform/README.md) before running the application. For a hosted Render dashboard with n8n running locally, follow the [hosted dashboard + local Companion guide](platform/public/docs/local-setup.html). See the [demo readiness checklist](platform/DEMO-READINESS.md) before inviting testers and use the [bug report template](platform/BUG-REPORT-TEMPLATE.md) to report issues.
 
 Requirements: Node.js 20.11 or newer. Copy `platform/.env.example` to `platform/.env`, fill in your own values, then run:
 
@@ -32,4 +32,4 @@ Never commit `.env`, API keys, access tokens, or other credentials. The example 
 
 ## Project status
 
-This is a development MVP. Review generated workflows before activating them in n8n. The hosted backend cannot directly reach n8n running on a user's computer; the local Companion handles local generation and deployment.
+This is a development MVP for controlled demonstrations, not an unrestricted public multi-customer SaaS. It currently uses shared-token access and does not provide production-grade user accounts, tenant isolation, or a credential vault. Do not enter production or sensitive customer credentials. Review and test every generated workflow before activating it in n8n. The hosted backend cannot directly reach n8n running on a user's computer; the local Companion handles local generation and deployment. Local automations run only while the user's computer and n8n service are available.
