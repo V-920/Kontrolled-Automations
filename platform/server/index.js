@@ -234,12 +234,13 @@ async function handleApi(req, res, url) {
         const body = await readBody(req);
         const baseUrl = validateRemoteInstanceUrl(body.instanceUrl);
         const result = await testN8nConnection(baseUrl, body.apiKey);
+        const { resolvedAddress, ...publicResult } = result;
         const id = crypto.randomUUID();
-        connections.set(id, { baseUrl, apiKey: body.apiKey, createdAt: Date.now() });
+        connections.set(id, { baseUrl, apiKey: body.apiKey, resolvedAddress, createdAt: Date.now() });
         for (const [key, value] of connections)
             if (Date.now() - value.createdAt > 30 * 60 * 1000)
                 connections.delete(key);
-        return send(res, 200, { connectionId: id, ...result, note: "This development build keeps the connection in server memory for up to 30 minutes. It is not a multi-user production credential vault." });
+        return send(res, 200, { connectionId: id, ...publicResult, note: "This development build keeps the connection in server memory for up to 30 minutes. It is not a multi-user production credential vault." });
     }
     if (req.method === "POST" && url.pathname === "/api/deploy/remote") {
         const body = await readBody(req);
@@ -247,7 +248,9 @@ async function handleApi(req, res, url) {
         if (!connection || Date.now() - connection.createdAt > 30 * 60 * 1000)
             return send(res, 401, { error: "Connection expired. Connect your n8n instance again." });
         const payload = toN8nCreatePayload(body.workflow);
-        const created = await createN8nWorkflow(connection.baseUrl, connection.apiKey, payload);
+        const created = await createN8nWorkflow(connection.baseUrl, connection.apiKey, payload, {
+            resolvedAddress: connection.resolvedAddress,
+        });
         return send(res, 201, { deployed: true, workflowId: created.id || created.data?.id || null, workflowName: created.name || payload.name, active: false, message: "Workflow created in your n8n instance. Review it and activate it inside n8n when ready." });
     }
     return send(res, 404, { error: "API route not found." });
