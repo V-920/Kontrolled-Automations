@@ -90,7 +90,7 @@ const server = http.createServer(async (req, res) => {
             const input = await body(req);
             const workflow = toN8nCreatePayload(input.workflow);
             const created = await createN8nWorkflow(validateLocalInstanceUrl(N8N_URL), API_KEY, workflow);
-            return reply(res, 201, { deployed: true, workflowId: created.id || created.data?.id || null, workflowName: created.name || workflow.name, active: false, message: "Workflow installed locally. Review it and activate it in n8n when ready." });
+            return reply(res, 201, { deployed: true, workflowId: created.id || created.data?.id || null, workflowName: created.name || workflow.name, editorUrl: validateLocalInstanceUrl(N8N_URL), active: false, message: "Workflow installed locally. Review it and activate it in n8n when ready." });
         }
         return reply(res, 404, { error: "Companion route not found." });
     }
