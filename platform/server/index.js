@@ -176,15 +176,22 @@ async function handleApi(req, res, url) {
         return send(res, 200, { ok: true, service: "kontrolled-backend", version: "0.1.0" });
     if (req.method === "POST" && url.pathname === "/api/access/check") {
         const body = await readBody(req);
-        return send(res, equalToken(body.token, ACCESS_TOKEN) && !!ACCESS_TOKEN ? 200 : 401, { valid: equalToken(body.token, ACCESS_TOKEN) && !!ACCESS_TOKEN });
+        const valid = equalToken(body.token, ACCESS_TOKEN) && !!ACCESS_TOKEN;
+        return send(res, valid ? 200 : 401, { valid });
     }
-    if (!requireAccess(req, res))
-        return;
+    // Bounded, read-only validation has no deployment or credential side effects.
     if (req.method === "POST" && url.pathname === "/api/workflows/validate") {
         const body = await readBody(req);
         const result = validateWorkflow(body.workflow);
-        return send(res, result.valid ? 200 : 422, { valid: result.valid, errors: result.errors, warnings: result.warnings, summary: result.workflow ? { name: result.workflow.name, nodes: result.workflow.nodes?.length || 0 } : null });
+        return send(res, result.valid ? 200 : 422, {
+            valid: result.valid,
+            errors: result.errors,
+            warnings: result.warnings,
+            summary: result.workflow ? { name: result.workflow.name, nodes: result.workflow.nodes?.length || 0 } : null
+        });
     }
+    if (!requireAccess(req, res))
+        return;
     if (req.method === "POST" && url.pathname === "/api/generate") {
         if (!GENERATOR_WEBHOOK_URL)
             return send(res, 503, { error: "AI generation is not connected yet. Set GENERATOR_WEBHOOK_URL to your n8n generation webhook. You can still paste a workflow JSON to test deployment." });
