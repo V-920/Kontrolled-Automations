@@ -1,7 +1,7 @@
 (() => {
     const $ = id => document.getElementById(id);
     const prompt = $('prompt'), workflowBox = $('workflowJson'), generateBtn = $('generateBtn');
-    let workflow = null, manifest = null, remoteConnectionId = null, localConnected = false;
+    let workflow = null, manifest = null, remoteConnectionId = null, localConnected = false, workflowReviewed = false;
     const tokenInput = $('accessToken');
     if (tokenInput)
         tokenInput.value = sessionStorage.getItem('kontrolledAccessToken') || '';
@@ -31,6 +31,19 @@
         }
         return data;
     }
+    function getCompanionBase() {
+        let url;
+        try {
+            url = new URL(getCompanionBase());
+        } catch {
+            throw new Error('Enter a valid local Companion address.');
+        }
+        if (url.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) ||
+            url.username || url.password || url.search || url.hash || url.pathname !== '/') {
+            throw new Error('The Companion address must use HTTP on this computer (127.0.0.1, localhost or [::1]).');
+        }
+        return url.origin;
+    }
     function parseWorkflow(value) { if (typeof value === 'string')
         value = JSON.parse(value); if (value?.workflow)
         value = value.workflow; if (!value || !Array.isArray(value.nodes) || !value.connections)
@@ -44,7 +57,7 @@
         const panel = $('configurationPanel'), m = manifest || {};
         panel.classList.remove('hidden');
         const creds = m.required_credentials || [], apps = m.integrations || [], triggers = m.trigger_requirements || [], userInputs = m.user_inputs || [];
-        panel.innerHTML = `<h3>Setup checklist</h3><p>Kontrolled found these setup requirements in the generated workflow. Credentials are managed inside your destination n8n instance.</p><div><strong>Apps / node integrations</strong><p>${apps.length ? apps.map(x => `<span class="tag">${escapeHtml(x)}</span>`).join('') : '<span class="microcopy">No additional app integrations were identified automatically.</span>'}</p></div><div><strong>Credentials to configure in n8n</strong>${creds.length ? `<ul>${creds.map(c => `<li>${escapeHtml(c.node)} — ${escapeHtml((c.types || []).join(', '))}</li>`).join('')}</ul>` : '<p class="microcopy">No explicit credential references were found. Some nodes may still require authentication.</p>'}</div><div><strong>Trigger nodes</strong><p>${triggers.length ? triggers.map(escapeHtml).join(', ') : 'Review how this workflow starts in n8n.'}</p></div>${userInputs.length ? `<div><strong>Additional setup</strong><ul>${userInputs.map(x => `<li>${escapeHtml(typeof x === 'string' ? x : JSON.stringify(x))}</li>`).join('')}</ul></div>` : ''}<label style="display:flex;align-items:flex-start;gap:9px;margin-top:14px;color:#d2c7af;font-size:11px;letter-spacing:0"><input id="reviewConfirmed" type="checkbox" style="margin-top:2px"> I have reviewed this workflow and understand that required app credentials must be configured inside n8n before testing or activation.</label>`;
+        panel.innerHTML = `<h3>Setup checklist</h3><p>Kontrolled found these setup requirements in the generated workflow. Credentials are managed inside your destination n8n instance.</p><div><strong>Apps / node integrations</strong><p>${apps.length ? apps.map(x => `<span class="tag">${escapeHtml(x)}</span>`).join('') : '<span class="microcopy">No additional app integrations were identified automatically.</span>'}</p></div><div><strong>Credentials to configure in n8n</strong>${creds.length ? `<ul>${creds.map(c => `<li>${escapeHtml(c.node)} — ${escapeHtml((c.types || []).join(', '))}</li>`).join('')}</ul>` : '<p class="microcopy">No explicit credential references were found. Some nodes may still require authentication.</p>'}</div><div><strong>Trigger nodes</strong><p>${triggers.length ? triggers.map(escapeHtml).join(', ') : 'Review how this workflow starts in n8n.'}</p></div>${userInputs.length ? `<div><strong>Additional setup</strong><ul>${userInputs.map(x => `<li>${escapeHtml(typeof x === 'string' ? x : JSON.stringify(x))}</li>`).join('')}</ul></div>` : ''}`;
     }
     function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
     $('exampleBtn').addEventListener('click', () => { prompt.value = 'When a new lead submits my website contact form, validate that their name and email are present, add the lead to a Google Sheets spreadsheet, send me an email notification, and send the lead a confirmation email. If a step fails, record the error and notify me.'; count(); prompt.focus(); });
@@ -55,13 +68,14 @@
     } generateBtn.disabled = true; generateBtn.textContent = 'Generating…'; setStatus('generateStatus', 'Sending your brief to the n8n AI Workflow Factory. This can take up to 90 seconds.', 'info'); $('generationResult').classList.add('hidden'); try {
         if (!localConnected)
             throw new Error('Connect the local Kontrolled Companion first. The Companion sends generation requests to n8n on this computer.');
-        const companionBase = $('companionUrl').value.trim().replace(/\/$/, '');
+        const companionBase = getCompanionBase().replace(/\/$/, '');
         const generationResponse = await fetch(`${companionBase}/generate`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Companion-Token': $('companionToken').value }, body: JSON.stringify({ prompt: prompt.value.trim() }) });
         const data = await generationResponse.json().catch(() => ({ error: 'The local Companion returned an unreadable response.' }));
         if (!generationResponse.ok)
             throw new Error(data.error || `Generation failed (${generationResponse.status}).`);
         workflow = parseWorkflow(data.workflow || data);
         manifest = data.manifest || {};
+        workflowReviewed = false;
         workflowBox.value = JSON.stringify(workflow, null, 2);
         $('downloadBtn').disabled = false;
         renderSummary({ ...data, workflow });
@@ -84,7 +98,8 @@
         workflow = data.workflow || workflow;
         $('downloadBtn').disabled = false;
         $('workflowSummary').classList.remove('hidden');
-        $('workflowSummary').innerHTML = `<strong class="good">✓ Structure looks valid</strong><p>${escapeHtml(data.summary?.name || workflow.name)} · ${data.summary?.nodes ?? workflow.nodes.length} nodes</p>${(data.warnings || []).length ? `<p class="warn">${data.warnings.map(escapeHtml).join('<br>')}</p>` : '<p>No structural warnings were reported.</p>'}<p>Validation checks JSON structure and references. It does not execute the workflow or verify external credentials.</p>`;
+        $('workflowSummary').innerHTML = `<strong class="good">✓ Structure looks valid</strong><p>${escapeHtml(data.summary?.name || workflow.name)} · ${data.summary?.nodes ?? workflow.nodes.length} nodes</p>${(data.warnings || []).length ? `<p class="warn">${data.warnings.map(escapeHtml).join('<br>')}</p>` : '<p>No structural warnings were reported.</p>'}<p>Validation checks JSON structure and references. It does not execute the workflow or verify external credentials.</p><label style="display:flex;align-items:flex-start;gap:9px;margin-top:14px;color:#d2c7af;font-size:11px;letter-spacing:0"><input id="reviewConfirmed" type="checkbox" style="margin-top:2px" ${workflowReviewed ? 'checked' : ''}> I have reviewed this workflow and understand that required app credentials must be configured inside n8n before testing or activation.</label>`;
+        $('reviewConfirmed').addEventListener('change', event => { workflowReviewed = event.target.checked; });
         setStatus('validationStatus', 'Workflow structure validated.', 'success');
         return true;
     }
@@ -92,14 +107,17 @@
         $('workflowSummary').classList.remove('hidden');
         const issues = String(e.message || 'Workflow validation failed.').split('\n').filter(Boolean);
         $('workflowSummary').innerHTML = `<strong style="color:var(--red)">Workflow needs fixes before deployment</strong><p>Your workflow is still in the editor. Fix these issues and validate again:</p><ol>${issues.map(issue => `<li>${escapeHtml(issue)}</li>`).join('')}</ol>`;
+        workflowReviewed = false;
         setStatus('validationStatus', `${issues.length} validation issue(s) found. Review the editor for details.`, 'error');
         if (show)
             workflow = null;
         return false;
     } }
+    workflowBox.addEventListener('input', () => { workflowReviewed = false; });
     $('workflowFile').addEventListener('change', async (e) => { const file = e.target.files?.[0]; if (!file)
         return; try {
         workflowBox.value = await file.text();
+        workflowReviewed = false;
         workflow = parseWorkflow(workflowBox.value);
         $('downloadBtn').disabled = false;
         setStatus('validationStatus', `Loaded ${file.name}. Validate it before deployment.`, 'info');
@@ -116,8 +134,8 @@
     } });
     function download(content, name, type) { const url = URL.createObjectURL(new Blob([content], { type })); const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1500); }
     async function getValidatedWorkflow() { const ok = await validateCurrent(true); if (!ok)
-        throw new Error('Fix workflow validation issues before deployment.'); if (!$('reviewConfirmed')?.checked)
-        throw new Error('Review the setup checklist and confirm before deploying.'); return workflow; }
+        throw new Error('Fix workflow validation issues before deployment.'); if (!workflowReviewed)
+        throw new Error('Review the workflow and confirm before deploying.'); return workflow; }
     $('connectRemoteBtn').addEventListener('click', async () => { remoteConnectionId = null; $('deployRemoteBtn').disabled = true; setStatus('remoteStatus', 'Testing connection…', 'info'); try {
         const data = await api('/api/connections/test', { instanceUrl: $('instanceUrl').value.trim(), apiKey: $('apiKey').value });
         remoteConnectionId = data.connectionId;
@@ -141,7 +159,7 @@
         $('deployRemoteBtn').disabled = !remoteConnectionId;
     } });
     $('connectLocalBtn').addEventListener('click', async () => { localConnected = false; generateBtn.disabled = true; $('deployLocalBtn').disabled = true; setStatus('localStatus', 'Checking the local companion…', 'info'); try {
-        const base = $('companionUrl').value.trim().replace(/\/$/, '');
+        const base = getCompanionBase().replace(/\/$/, '');
         const health = await fetch(`${base}/health`);
         if (!health.ok)
             throw new Error('Companion did not respond. Start the Kontrolled Companion first.');
@@ -162,7 +180,7 @@
         const w = await getValidatedWorkflow();
         $('deployLocalBtn').disabled = true;
         setStatus('localStatus', 'Installing workflow locally…', 'info');
-        const base = $('companionUrl').value.trim().replace(/\/$/, '');
+        const base = getCompanionBase().replace(/\/$/, '');
         const response = await fetch(`${base}/deploy`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Companion-Token': $('companionToken').value }, body: JSON.stringify({ workflow: w }) });
         const data = await response.json();
         if (!response.ok)
