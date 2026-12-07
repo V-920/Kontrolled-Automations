@@ -45,7 +45,7 @@ function isPrivateAddress(address) {
 }
 
 async function resolvePublicAddress(baseUrl) {
-    const host = new URL(baseUrl).hostname.replace(/^\\[|\\]$/g, "");
+    const host = new URL(baseUrl).hostname.replace(/^\[|\]$/g, "");
     if (net.isIP(host)) {
         if (isPrivateAddress(host)) {
             throw new Error("Remote n8n URL must resolve to a public address.");
@@ -76,7 +76,7 @@ export function validateRemoteInstanceUrl(value) {
     if (url.username || url.password) throw new Error("Do not put credentials in the instance URL.");
     if (url.search || url.hash) throw new Error("The instance URL must not contain a query string or fragment.");
 
-    const host = url.hostname.toLowerCase();
+    const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
     if (host === "localhost" || host.endsWith(".localhost") ||
         host.endsWith(".local") || host.endsWith(".internal")) {
         throw new Error("Local and private hostnames cannot be used for remote connections.");
@@ -85,8 +85,8 @@ export function validateRemoteInstanceUrl(value) {
         throw new Error("Private or reserved IP addresses cannot be used for remote connections.");
     }
 
-    url.pathname = url.pathname.replace(/\\/+$/, "");
-    return url.toString().replace(/\\/$/, "");
+    url.pathname = url.pathname.replace(/\/+$/, "");
+    return url.toString().replace(/\/$/, "");
 }
 
 export function validateLocalInstanceUrl(value) {
@@ -96,14 +96,14 @@ export function validateLocalInstanceUrl(value) {
     } catch {
         throw new Error("Enter a valid local n8n URL.");
     }
-    const allowedHosts = new Set(["127.0.0.1", "localhost", "[::1]"]);
+    const allowedHosts = new Set(["127.0.0.1", "localhost", "[::1]");
     if (!allowedHosts.has(url.hostname) || !["http:", "https:"].includes(url.protocol)) {
         throw new Error("The companion only accepts n8n running on this computer (localhost).");
     }
     if (url.port && url.port !== "5678") {
         throw new Error("The default local n8n port is 5678 in this setup.");
     }
-    return url.toString().replace(/\\/$/, "");
+    return url.toString().replace(/\/$/, "");
 }
 
 function requestJson(target, options, pinnedAddress) {
@@ -153,7 +153,7 @@ function requestJson(target, options, pinnedAddress) {
 }
 
 async function n8nRequest(baseUrl, apiKey, path, options = {}, pinnedAddress = null) {
-    const target = new URL(`${baseUrl}/api/v1${path}`);
+    const target = new URL(\`\${baseUrl}/api/v1\${path}\`);
     if (pinnedAddress && target.protocol !== "https:") {
         throw new Error("Pinned remote n8n connections must use HTTPS.");
     }
@@ -187,8 +187,8 @@ async function n8nRequest(baseUrl, apiKey, path, options = {}, pinnedAddress = n
         throw new Error("n8n redirected the API request. Check the instance URL and reverse-proxy configuration.");
     }
     if (response.status < 200 || response.status >= 300) {
-        const detail = data.message || data.error || `HTTP ${response.status}`;
-        throw new Error(`n8n API error: ${String(detail).slice(0, 240)}`);
+        const detail = data.message || data.error || \`HTTP \${response.status}\`;
+        throw new Error(\`n8n API error: \${String(detail).slice(0, 240)}\`);
     }
     return data;
 }
