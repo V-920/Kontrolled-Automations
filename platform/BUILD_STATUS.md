@@ -65,3 +65,33 @@ Completed the Render + local n8n generation bridge:
 - Added unit and integration tests for prompt validation, response normalization, origin enforcement, pairing-token enforcement, and the generation proxy.
 
 Verification: `npm test` passes (15 tests). JavaScript syntax checks and local server smoke checks are also part of the final verification. Live Gemini generation and real n8n deployment still require the user to configure n8n, Gemini credentials, the factory webhook, and local API/pairing tokens.
+
+
+## Security and launch-readiness pass — 7 December 2026
+
+Completed in the merged security-hardening change:
+
+- Remote n8n hostnames are resolved before connecting; the verified public IP is pinned for both connection testing and later deployment, while HTTPS certificate checks continue to use the original hostname.
+- Expanded rejection of reserved IPv4 and special-purpose IPv6 destinations, including IPv4-mapped IPv6 loopback addresses.
+- n8n API responses are capped at 1 MB and API requests have a 12-second timeout.
+- Companion request bodies are capped without continuing to buffer oversized payloads.
+- Browser Companion addresses are restricted to loopback before the pairing token is sent.
+- Imported workflow JSON now receives the same validation and explicit review confirmation as AI-generated workflows.
+- Added a security review, refreshed demo readiness checks, linked the security documentation, and switched CI dependency installation to reproducible `npm ci`.
+
+### Verification
+
+- GitHub Actions: 19 tests passed, 0 failed on the merged commit.
+- GitHub Pages build and deployment: successful on the merged commit.
+- GitGuardian: no secrets detected in the security-hardening pull request.
+- A live remote n8n instance was not available for end-to-end DNS pinning/deployment verification.
+- Render deployment status was not independently verified in this pass.
+
+### Still requires owner testing or product decisions
+
+- Test the new build in the hosted Render dashboard after Render finishes deploying the merge commit.
+- Test imported JSON validation, review confirmation, and deployment.
+- Test the Companion URL guard using only the default loopback address.
+- Test remote connection and deployment with a dedicated HTTPS n8n test instance.
+- Test at least one external integration using a dedicated test account and non-sensitive sample data.
+- Production multi-user SaaS blockers remain: individual accounts, per-user authorization and tenant isolation, encrypted credential storage, device-specific pairing/revocation, durable storage, rate limiting/abuse controls, monitoring, backups, legal/privacy review, and n8n licensing review.
