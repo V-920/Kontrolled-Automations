@@ -31,7 +31,7 @@ async function waitForHealth(baseUrl, child) {
     throw new Error("Backend did not become ready in time.");
 }
 
-test("backend exposes health and protects workflow validation", async t => {
+test("backend exposes health, allows read-only validation, and protects deployment routes", async t => {
     const port = await reservePort();
     const accessToken = "test-kontrolled-access-token";
     const child = spawn(process.execPath, ["server/index.js"], {
@@ -74,7 +74,7 @@ test("backend exposes health and protects workflow validation", async t => {
     const invalid = await fetch(`${baseUrl}/api/workflows/validate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ workflow: { name: "Broken", nodes: [{ name: "Needs setup", type: "n8n-nodes-base.set" }], connections: { Missing: {} } } }),
+        body: JSON.stringify({ workflow: { name: "Broken", nodes: [{ name: "Needs setup", type: "" }], connections: { Missing: {} } } }),
     });
     assert.equal(invalid.status, 422);
     const invalidBody = await invalid.json();
