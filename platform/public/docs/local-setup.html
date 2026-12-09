@@ -118,6 +118,12 @@
      After changing <code>.env</code>, stop and restart the Companion so it reloads the configuration. Keep the Companion terminal open. In the hosted dashboard, enter the Companion pairing token (the value of <code>COMPANION_TOKEN</code>) and select <strong>Connect local companion</strong>. The browser may ask permission to access a local network service; allow it for the dashboard if prompted. The Companion binds to loopback and should not be exposed directly to the public internet.
     </p>
     <h2>
+     Website Builder with local n8n
+    </h2>
+    <p>
+     Import your Website Factory workflow into the same local n8n instance, configure its Header Auth credential to match <code>GENERATOR_WEBHOOK_SECRET</code> in your local <code>platform/.env</code>, and activate the workflow. Set <code>WEBSITE_GENERATOR_WEBHOOK_URL</code> to its Production URL, for example <code>http://127.0.0.1:5678/webhook/website-factory</code>. Restart the Companion after changing the environment file. The hosted Website Builder sends requests through the local Companion; it does not require a public tunnel.
+    </p>
+    <h2>
      4. Start Kontrolled
     </h2>
     <pre><code>npm start</code></pre>
