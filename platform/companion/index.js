@@ -109,7 +109,7 @@ const server = http.createServer(async (req, res) => {
     }
     catch (error) {
         const message = String(error.message || "Unexpected error").slice(0, 300);
-        const status = /8–6,000|must be valid|too large/i.test(message) ? 400 : /not configured|Set GENERATOR/i.test(message) ? 503 : 502;
+        const status = /8–6,000|must be valid|too large/i.test(message) ? 400 : /not configured|Set .*GENERATOR_WEBHOOK/i.test(message) ? 503 : 502;
         return reply(res, status, { error: message });
     }
 });
