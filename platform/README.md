@@ -37,7 +37,7 @@ The backend accepts the factory's structured wrapper and derives a basic configu
 
 ## Website Builder
 
-Set `WEBSITE_GENERATOR_WEBHOOK_URL` to a separate n8n webhook that accepts `{ "prompt": "...", "request_type": "website", "source": "kontrolled" }` and returns `{ "html": "<!doctype html>..." }`. The AI Workflow Factory supplied here generates n8n workflows only; it is not the website generator.
+Set `WEBSITE_GENERATOR_WEBHOOK_URL` in the local `platform/.env` to a separate n8n Website Factory Production URL. The local Companion forwards the request and expects JSON containing an `html` string. Configure the n8n Header Auth credential to match `GENERATOR_WEBHOOK_SECRET` in the same local `.env`. The hosted Website Builder connects to the local Companion and does not ask Render to reach `localhost`. The supplied AI Workflow Factory generates workflows only; it is not the website generator. The webhook that accepts `{ "prompt": "...", "request_type": "website", "source": "kontrolled" }` and returns `{ "html": "<!doctype html>..." }`. The AI Workflow Factory supplied here generates n8n workflows only; it is not the website generator.
 
 ## Remote n8n deployment
 
@@ -62,7 +62,7 @@ Local scheduled workflows run only while the computer and Docker service are run
 
 A `render.yaml` Blueprint is included for the Node.js API. It binds to `0.0.0.0` in production and uses Render's injected `PORT`. Set `KONTROLLED_ACCESS_TOKEN` as a generated secret in Render. Do not copy local n8n API keys or the Companion token into the cloud backend unless a feature explicitly requires them.
 
-**Architecture:** the Render backend serves the dashboard and validates workflows. The browser calls the local Companion for AI generation and local deployment. The Companion calls the local n8n Production webhook, so the Render service never needs access to your computer. Keep `GENERATOR_WEBHOOK_URL`, `GENERATOR_WEBHOOK_SECRET`, `LOCAL_N8N_API_KEY` and `COMPANION_TOKEN` in the local `.env`, not in Render. The Companion continues to bind to loopback only.
+**Architecture:** the Render backend serves the dashboard and validates workflows. The browser calls the local Companion for AI generation, Website Factory requests and local deployment. The Companion calls the local n8n Production webhook, so the Render service never needs access to your computer. Keep `GENERATOR_WEBHOOK_URL`, `GENERATOR_WEBHOOK_SECRET`, `LOCAL_N8N_API_KEY` and `COMPANION_TOKEN` in the local `.env`, not in Render. The Companion continues to bind to loopback only.
 
 For the Companion, set `KONTROLLED_APP_ORIGINS` to the exact HTTPS origin of the hosted dashboard (scheme + hostname + optional port; no path, comma-separated if needed). The browser must be able to reach `http://127.0.0.1:4317`; use a supported modern browser and allow local-network access if prompted. The Companion validates the request origin, requires its pairing token, limits request and response sizes, and times out generation after 90 seconds.
 
@@ -83,7 +83,7 @@ Protected routes require `X-Kontrolled-Token: <KONTROLLED_ACCESS_TOKEN>`.
 - Shared access token is for local development only; production needs real user authentication and per-user authorization.
 - Remote connection credentials are held in server memory only; production needs encrypted persistent secret storage, audit logs, tenant isolation and revocation.
 - Local companion uses a shared pairing token and loopback binding. Treat it as a single-user local bridge; production distribution needs device-specific pairing, token rotation and stronger request authorization.
-- The website builder needs its own n8n generation workflow and is not supplied by the AI Workflow Factory file.
+- The Website Builder needs its own n8n generation workflow and is not supplied by the AI Workflow Factory file. Hosted generation requires the local Companion to be running and paired.
 - Deployment creates inactive workflows. Credential creation, semantic testing and activation remain customer-controlled.
 - Review n8n's current licensing and OEM terms for your intended commercial distribution model before launch.
 
