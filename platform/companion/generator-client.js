@@ -109,3 +109,63 @@ export async function generateWorkflow(webhookUrl, secret, prompt) {
     }
     return result;
 }
+
+
+const MAX_WEBSITE_RESPONSE_BYTES = 2_000_000;
+
+export async function generateWebsite(webhookUrl, secret, prompt) {
+    const cleanPrompt = validatePrompt(prompt);
+    const endpoint = validateWebhookUrl(webhookUrl);
+    const headers = { "Content-Type": "application/json", Accept: "application/json" };
+    if (secret) headers["X-Kontrolled-Generator-Key"] = secret;
+
+    let response;
+    try {
+        response = await fetch(endpoint, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ prompt: cleanPrompt, request_type: "website", source: "kontrolled" }),
+            redirect: "manual",
+            signal: AbortSignal.timeout(90_000),
+        });
+    } catch (error) {
+        if (error.name === "TimeoutError" || error.name === "AbortError") {
+            throw new Error("The Website Factory took longer than 90 seconds. Check its execution in n8n and try again.");
+        }
+        throw new Error("Could not reach the local Website Factory webhook. Check that n8n is running, the workflow is active, and the Production URL is correct.");
+    }
+
+    const contentLength = Number(response.headers.get("content-length") || 0);
+    if (contentLength > MAX_WEBSITE_RESPONSE_BYTES) throw new Error("The generated website response is too large (2 MB limit).");
+    const text = await response.text();
+    if (Buffer.byteLength(text, "utf8") > MAX_WEBSITE_RESPONSE_BYTES) throw new Error("The generated website response is too large (2 MB limit).");
+
+    let payload;
+    try {
+        payload = text ? JSON.parse(text) : {};
+    } catch {
+        throw new Error("n8n returned HTTP " + response.status + " with a non-JSON response. Check the Website Factory's Respond to Webhook node.");
+    }
+    if (response.status >= 300 && response.status < 400) {
+        throw new Error("n8n redirected the Website Factory request. Check that you copied the Production URL exactly.");
+    }
+    if (!response.ok) {
+        const detail = payload?.message || payload?.error || payload?.description;
+        throw new Error("n8n returned HTTP " + response.status + (detail ? ": " + String(detail).slice(0, 240) : ". Check the n8n execution log."));
+    }
+
+    const result = normalizeWebhookPayload(payload);
+    if (result?.success === false) {
+        throw new Error(String(result.message || result.error || "The Website Factory could not generate a website.").slice(0, 300));
+    }
+    const html = typeof result === "string" ? result : result?.html || result?.index_html || result?.website_html;
+    if (typeof html !== "string" || !html.trim()) throw new Error("Website Factory response must contain an html field.");
+    if (Buffer.byteLength(html, "utf8") > MAX_WEBSITE_RESPONSE_BYTES) throw new Error("The generated website is too large (2 MB limit).");
+    return {
+        html,
+        title: typeof result?.title === "string" ? result.title.slice(0, 160) : "",
+        fileName: typeof result?.fileName === "string" ? result.fileName.slice(0, 120) : "index.html",
+        implementationSummary: typeof result?.implementationSummary === "string" ? result.implementationSummary.slice(0, 2000) : "",
+        requirements: Array.isArray(result?.requirements) ? result.requirements : [],
+    };
+}
