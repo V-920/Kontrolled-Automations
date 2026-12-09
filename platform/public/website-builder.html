@@ -55,28 +55,28 @@
      </em>
     </h1>
     <p class="hero-copy">
-     Describe the website you have in mind. Kontrolled sends your brief to your configured n8n website-generation workflow and prepares the HTML for preview and download.
+     Describe your website and connect the local Kontrolled Companion. It securely forwards your brief to the Website Factory running in your local n8n instance.
     </p>
    </section>
    <section class="generator-wrap wrap" id="create">
     <div class="builder">
-     <details class="access-settings">
-      <summary>
-       Developer access settings
-       <span>
-        Only needed for this private development build
-       </span>
-      </summary>
-      <div class="field-group">
-       <label for="accessToken">
-        KONTROLLED BACKEND ACCESS TOKEN
-       </label>
-       <input autocomplete="off" id="accessToken" placeholder="Paste KONTROLLED_ACCESS_TOKEN from your .env file" type="password"/>
-       <p class="microcopy">
-        This temporary shared-token gate is for local testing, not public customer accounts. The token stays in this browser session.
-       </p>
-      </div>
-     </details>
+     <div class="builder-top">
+      <strong>00 / Connect your local n8n</strong>
+      <span class="step-label">LOCAL COMPANION</span>
+     </div>
+     <div class="field-group">
+      <label for="companionUrl">COMPANION ADDRESS</label>
+      <input id="companionUrl" type="url" value="http://127.0.0.1:4317" autocomplete="url"/>
+     </div>
+     <div class="field-group">
+      <label for="companionToken">COMPANION PAIRING TOKEN</label>
+      <input id="companionToken" type="password" autocomplete="off" placeholder="Paste COMPANION_TOKEN from platform/.env"/>
+      <p class="microcopy">Your browser talks to the Companion on this computer. The Companion sends requests to local n8n; no public tunnel is required. Keep the token private.</p>
+     </div>
+     <div class="action-row">
+      <button class="btn" id="connectWebsiteCompanionBtn" type="button">Connect local Companion</button>
+      <span aria-live="polite" class="status" id="websiteCompanionStatus" role="status">Start the Companion with npm run companion, then connect.</span>
+     </div>
      <div class="builder-top">
       <strong>
        01 / Describe your website

@@ -15,13 +15,14 @@ if (existsSync(ENV)) {
 import crypto from "node:crypto";
 import { validateLocalInstanceUrl, testN8nConnection, createN8nWorkflow } from "../server/n8n-client.js";
 import { toN8nCreatePayload } from "../server/workflow.js";
-import { generateWorkflow } from "./generator-client.js";
+import { generateWorkflow, generateWebsite } from "./generator-client.js";
 const PORT = Number(process.env.COMPANION_PORT || 4317);
 const TOKEN = process.env.COMPANION_TOKEN || "";
 const N8N_URL = process.env.LOCAL_N8N_URL || "http://127.0.0.1:5678";
 const API_KEY = process.env.LOCAL_N8N_API_KEY || "";
 const GENERATOR_WEBHOOK_URL = process.env.GENERATOR_WEBHOOK_URL || "";
 const GENERATOR_WEBHOOK_SECRET = process.env.GENERATOR_WEBHOOK_SECRET || "";
+const WEBSITE_GENERATOR_WEBHOOK_URL = process.env.WEBSITE_GENERATOR_WEBHOOK_URL || "";
 const DEFAULT_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3001", "http://127.0.0.1:3001"];
 const CONFIGURED_ORIGINS = (process.env.KONTROLLED_APP_ORIGINS || "").split(",").map(value => value.trim()).filter(Boolean);
 const ALLOWED_ORIGINS = new Set([...DEFAULT_ORIGINS, ...CONFIGURED_ORIGINS]);
@@ -92,11 +93,23 @@ const server = http.createServer(async (req, res) => {
             const created = await createN8nWorkflow(validateLocalInstanceUrl(N8N_URL), API_KEY, workflow);
             return reply(res, 201, { deployed: true, workflowId: created.id || created.data?.id || null, workflowName: created.name || workflow.name, editorUrl: validateLocalInstanceUrl(N8N_URL), active: false, message: "Workflow installed locally. Review it and activate it in n8n when ready." });
         }
+        if (req.method === "POST" && url.pathname === "/website/connect") {
+            if (!WEBSITE_GENERATOR_WEBHOOK_URL)
+                return reply(res, 503, { error: "Set WEBSITE_GENERATOR_WEBHOOK_URL in your local .env file to the Website Factory Production URL." });
+            return reply(res, 200, { connected: true, message: "Local Companion is paired and the Website Factory webhook is configured." });
+        }
+        if (req.method === "POST" && url.pathname === "/generate/website") {
+            if (!WEBSITE_GENERATOR_WEBHOOK_URL)
+                return reply(res, 503, { error: "Set WEBSITE_GENERATOR_WEBHOOK_URL in your local .env file to the Website Factory Production URL." });
+            const input = await body(req);
+            const result = await generateWebsite(WEBSITE_GENERATOR_WEBHOOK_URL, GENERATOR_WEBHOOK_SECRET, input.prompt);
+            return reply(res, 200, result);
+        }
         return reply(res, 404, { error: "Companion route not found." });
     }
     catch (error) {
         const message = String(error.message || "Unexpected error").slice(0, 300);
-        const status = /8–6,000|must be valid|too large/i.test(message) ? 400 : /not configured|Set GENERATOR/i.test(message) ? 503 : 502;
+        const status = /8–6,000|must be valid|too large/i.test(message) ? 400 : /not configured|Set .*GENERATOR_WEBHOOK/i.test(message) ? 503 : 502;
         return reply(res, status, { error: message });
     }
 });
