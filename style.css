@@ -26,6 +26,14 @@ a { color: inherit; text-decoration: none; }
 button { font: inherit; }
 ::selection { background: rgba(227,184,92,.3); color: #fff; }
 
+#cosmos {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 .site-header, main, .site-footer { position: relative; z-index: 1; }
 .site-header {
   width: min(var(--max),calc(100% - 48px));
