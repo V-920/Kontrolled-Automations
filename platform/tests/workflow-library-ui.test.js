@@ -10,6 +10,7 @@ test("Automation Builder exposes the local library save action and navigation", 
   assert.match(html, /id="saveWorkflowBtn"/);
   assert.match(html, /id="saveWorkflowStatus"/);
   assert.match(html, /href="\/workflow-library\.html">Workflow Library<\/a>/);
+  assert.match(html, /id="exportBtn"/);
   assert.doesNotMatch(html, /\\n\s*Workflow Library/);
   assert.match(js, /workflowReviewed/);
   assert.match(js, /editingLibraryId/);
@@ -18,4 +19,9 @@ test("Automation Builder exposes the local library save action and navigation", 
 test("Workflow Library opens the n8n tab before asynchronous deployment", async () => {
   const js = await readFile(join(root, "workflow-library.js"), "utf8");
   assert.ok(js.indexOf('window.open("about:blank"') < js.indexOf('await request("/workflows/"+id+"/deploy"'));
+});
+
+test("Local workflow data directory is excluded from Git", async () => {
+  const ignore = await readFile(join(root, "..", ".gitignore"), "utf8");
+  assert.match(ignore, /^data\/$/m);
 });
