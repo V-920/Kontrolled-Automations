@@ -4,19 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080706">
-  <meta name="description" content="See how Kontrolled turns a plain-language task into a reviewed n8n workflow, then deploys it to your n8n instance. Explore the separate Website Builder.">
-  <title>Kontrolled — Build and connect real workflows</title>
+  <meta name="description" content="Kontrolled turns plain-language briefs into n8n workflows you can review and deploy to your own n8n instance.">
+  <title>Kontrolled — Build n8n workflows</title>
   <link rel="icon" type="image/png" href="kontrolled-k-mark.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 <body>
-  <canvas id="cosmos" aria-hidden="true"></canvas>
-  <div class="grain" aria-hidden="true"></div>
-
   <header class="site-header">
     <a class="brand" href="#home" aria-label="Kontrolled home">
       <img src="kontrolled-k-mark.png" alt="">
@@ -26,192 +23,84 @@
       <span></span><span></span>
     </button>
     <nav class="nav" id="site-nav" aria-label="Main navigation">
-      <a href="#workflow">Workflow demo</a>
-      <a href="#website">Website Builder</a>
-      <a href="#how">How it works</a>
-      <a class="nav-cta" href="https://linktr.ee/kontrolled_" target="_blank" rel="noopener noreferrer">Follow the build <span>↗</span></a>
+      <a href="#workflow">Workflow</a>
+      <a href="#tools">Tools</a>
+      <a class="nav-cta" href="https://kontrolled-backend.onrender.com/automation.html" target="_blank" rel="noopener noreferrer">Open builder <span>↗</span></a>
     </nav>
   </header>
 
   <main id="home">
-    <section class="hero">
-      <div class="hero-copy reveal">
-        <div class="eyebrow"><span class="status-dot"></span> AN n8n WORKFLOW BUILDER — CURRENTLY AN EARLY MVP</div>
-        <h1>Describe the task.<br>Build the <em>workflow.</em></h1>
-        <p class="hero-sub">Kontrolled turns a plain-language automation brief into an n8n workflow you can inspect, validate and deploy to your own n8n instance. You stay in control of credentials, testing and activation.</p>
-        <div class="hero-actions">
-          <a class="button button-gold" href="#workflow">See the actual workflow <span>↘</span></a>
-          <a class="text-link" href="https://kontrolled-backend.onrender.com/automation.html" target="_blank" rel="noopener noreferrer">Open the Automation Builder <span>↗</span></a>
-        </div>
-        <div class="hero-proof"><span class="proof-line"></span> n8n runs the automations. Kontrolled helps you create, review and deploy them.</div>
-      </div>
-
-      <div class="hero-visual" id="hero-visual" aria-label="Kontrolled connects a prompt, workflow review and an n8n instance">
-        <div class="visual-aura"></div>
-        <div class="orbit orbit-one"></div>
-        <div class="orbit orbit-two"></div>
-        <div class="orbit orbit-three"></div>
-        <div class="orbit-core">
-          <div class="core-halo"></div>
-          <img src="kontrolled-k-mark.png" alt="" class="core-mark">
-          <span class="core-caption">KONTROLLED</span>
-        </div>
-        <div class="orbit-node node-web">
-          <span class="node-symbol">⌁</span>
-          <span><b>Describe</b><small>Plain-language prompt</small></span>
-          <i>01</i>
-        </div>
-        <div class="orbit-node node-flow">
-          <span class="node-symbol">⌘</span>
-          <span><b>Review</b><small>Nodes and connections</small></span>
-          <i>02</i>
-        </div>
-        <div class="orbit-node node-connect">
-          <span class="node-symbol">✓</span>
-          <span><b>Deploy</b><small>To your n8n instance</small></span>
-          <i>03</i>
-        </div>
-        <div class="visual-coordinate coordinate-top">AUTOMATION / 001</div>
-        <div class="visual-coordinate coordinate-bottom">PROMPT → WORKFLOW <span>✦</span></div>
-      </div>
-      <a class="scroll-cue" href="#workflow" aria-label="Scroll to the workflow demo"><span></span></a>
-    </section>
-
-    <section class="section platform" id="platform">
-      <div class="section-label">01 <span>/</span> WHAT KONTROLLED DOES</div>
-      <div class="section-heading">
-        <h2>Two separate tools.<br><em>Clear jobs.</em></h2>
-        <p>Automation Builder creates n8n workflows. Website Builder creates standalone website HTML. They use separate n8n generation workflows and are not one combined generator.</p>
-      </div>
-
-      <div class="feature-grid">
-        <article class="feature-card reveal">
-          <div class="feature-top"><span>01 — AUTOMATION BUILDER</span><span class="feature-index">01</span></div>
-          <div class="feature-art automation-art" aria-hidden="true">
-            <div class="workflow-window">
-              <div class="workflow-head"><span>n8n WORKFLOW</span><i>REVIEW BEFORE DEPLOY</i></div>
-              <div class="workflow-line"></div>
-              <div class="workflow-node"><span>↳</span><div><b>Trigger</b><small>Webhook / manual / schedule</small></div><em>01</em></div>
-              <div class="workflow-line"></div>
-              <div class="workflow-node"><span>✳</span><div><b>Process data</b><small>Map, filter and route</small></div><em>02</em></div>
-              <div class="workflow-line"></div>
-              <div class="workflow-node"><span>✓</span><div><b>Send to an app</b><small>Using your n8n credentials</small></div><em>03</em></div>
-            </div>
-            <div class="art-spark spark-one">✦</div><div class="art-spark spark-two">✧</div>
-          </div>
-          <div class="feature-status"><span>WORKFLOW BUILDER</span><b class="status-mvp">EARLY MVP</b></div>
-          <h3>Generate and deploy n8n workflows.</h3>
-          <p>Describe the automation. Kontrolled requests a workflow from your configured AI Workflow Factory, validates its structure, shows the workflow and setup requirements, then deploys it inactive to n8n.</p>
-          <a class="feature-link" href="https://kontrolled-backend.onrender.com/automation.html" target="_blank" rel="noopener noreferrer">Open Automation Builder <span>↗</span></a>
-        </article>
-
-        <article class="feature-card reveal" id="website">
-          <div class="feature-top"><span>02 — WEBSITE BUILDER</span><span class="feature-index">02</span></div>
-          <div class="feature-art website-art" aria-hidden="true">
-            <div class="browser-shell">
-              <div class="browser-top"><i></i><i></i><i></i><span>GENERATED WEBSITE PREVIEW</span></div>
-              <div class="browser-page">
-                <div class="browser-nav"><b></b><i></i><i></i><i></i></div>
-                <div class="browser-layout">
-                  <div><small>BUILT FROM YOUR BRIEF</small><strong>Your idea,<br>on the web.</strong><i></i><i></i><span></span></div>
-                  <div class="browser-image"></div>
-                </div>
-                <div class="browser-blocks"><i></i><i></i><i></i></div>
-              </div>
-            </div>
-            <div class="art-spark spark-one">✦</div><div class="art-spark spark-two">✧</div>
-          </div>
-          <div class="feature-status"><span>WEBSITE BUILDER</span><b class="status-development">IN DEVELOPMENT</b></div>
-          <h3>Turn a website brief into HTML.</h3>
-          <p>Submit a brief with the site's purpose, audience, pages and visual direction. A separate Website Factory returns HTML for an isolated preview and download. It requires your own configured n8n Website Factory and a running local Companion.</p>
-          <a class="feature-link" href="https://kontrolled-backend.onrender.com/website-builder.html" target="_blank" rel="noopener noreferrer">Open Website Builder <span>↗</span></a>
-        </article>
-      </div>
-      <p class="truth-note"><span>i</span> This is a development-stage product. The Automation Builder is an early MVP; Website Builder is still in development and depends on a separately configured n8n workflow. Neither is presented as a finished, production SaaS.</p>
-    </section>
-
-    <section class="section workflow-demo" id="workflow">
-      <div class="section-label">02 <span>/</span> INSIDE THE AUTOMATION BUILDER</div>
-      <div class="section-heading">
-        <h2>Not a magic button.<br><em>A real workflow.</em></h2>
-        <p>Here is what happens between entering a prompt and seeing a workflow in n8n — including the checks and the parts you still control.</p>
-      </div>
-
-      <div class="workflow-example">
-        <div class="example-heading">
-          <div><span class="mini-label">ILLUSTRATIVE AUTOMATION EXAMPLE</span><h3>New lead intake and follow-up</h3></div>
-          <span class="example-tag">Example flow — not a preloaded template</span>
-        </div>
-        <p class="example-prompt"><b>Example prompt</b> “When a new lead submits my website form, check that their email is present, add the lead to my CRM or spreadsheet, and notify my team.”</p>
-        <div class="node-flowchart" aria-label="Illustrative n8n workflow sequence">
-          <div class="flow-node"><span class="flow-node-type">TRIGGER</span><b>Webhook</b><small>Receives the form submission</small></div>
-          <div class="flow-arrow">→</div>
-          <div class="flow-node"><span class="flow-node-type">CHECK</span><b>IF</b><small>Checks required lead fields</small></div>
-          <div class="flow-arrow">→</div>
-          <div class="flow-node"><span class="flow-node-type">ACTION</span><b>CRM / Sheets</b><small>Saves the lead record</small></div>
-          <div class="flow-arrow">→</div>
-          <div class="flow-node"><span class="flow-node-type">NOTIFY</span><b>Email / Slack</b><small>Alerts the team</small></div>
-        </div>
-        <div class="example-foot"><span>01 — Trigger receives data</span><span>02 — IF checks the fields</span><span>03 — App nodes perform actions</span></div>
-        <p class="example-caveat">This diagram explains a common n8n pattern. The exact nodes, fields and app integrations depend on the prompt and the generated workflow. Kontrolled does not supply your CRM or email credentials.</p>
-      </div>
-
-      <div class="process-grid">
-        <article class="process-card">
-          <span class="process-number">01</span><div class="process-icon">⌁</div><h3>Describe the job</h3>
-          <p>Enter what should trigger the automation, what data it receives, which steps should happen and which apps are involved.</p>
-          <small>INPUT · YOUR PROMPT</small>
-        </article>
-        <article class="process-card">
-          <span class="process-number">02</span><div class="process-icon">✳</div><h3>Generate with n8n</h3>
-          <p>The configured AI Workflow Factory receives the request and returns structured workflow data: nodes, connections, requirements and an implementation summary.</p>
-          <small>GENERATION · n8n + CONFIGURED AI MODEL</small>
-        </article>
-        <article class="process-card">
-          <span class="process-number">03</span><div class="process-icon">⌕</div><h3>Validate and inspect</h3>
-          <p>Kontrolled checks the workflow structure and trigger information, then presents the workflow and a setup checklist so you can review what was generated.</p>
-          <small>REVIEW · STRUCTURE AND REQUIREMENTS</small>
-        </article>
-        <article class="process-card">
-          <span class="process-number">04</span><div class="process-icon">↗</div><h3>Deploy inactive</h3>
-          <p>After you confirm deployment, Kontrolled sends the workflow to your connected n8n instance. It is created inactive — not silently switched on.</p>
-          <small>DEPLOY · n8n API / LOCAL COMPANION</small>
-        </article>
-      </div>
-
-      <div class="control-panel">
-        <div><span class="mini-label">WHAT KONTROLLED HANDLES</span><p>Prompt handoff, workflow response handling, structural validation, review information and deployment to the connected n8n instance.</p></div>
-        <div><span class="mini-label">WHAT YOU STILL HANDLE</span><p>Connecting app credentials inside n8n, checking generated logic, testing with safe sample data, setting up public webhook access where needed and activating the workflow when you are satisfied.</p></div>
+    <section class="minimal-hero">
+      <p class="eyebrow"><span class="status-dot"></span> AN n8n WORKFLOW BUILDER</p>
+      <h1>Turn a task into<br><em>an n8n workflow.</em></h1>
+      <p class="hero-sub">Describe an automation in plain language. Kontrolled generates the workflow, checks its structure and helps deploy it to your n8n instance.</p>
+      <div class="hero-actions">
+        <a class="button button-gold" href="https://kontrolled-backend.onrender.com/automation.html" target="_blank" rel="noopener noreferrer">Open Automation Builder <span>↗</span></a>
+        <a class="text-link" href="#workflow">See how it works ↓</a>
       </div>
     </section>
 
-    <section class="section architecture" id="how">
-      <div class="section-label">03 <span>/</span> HOW THE PARTS CONNECT</div>
-      <div class="section-heading">
-        <h2>Your tools stay yours.<br><em>Kontrolled connects the steps.</em></h2>
-        <p>The hosted dashboard cannot reach a private n8n server running on your computer. The local Companion provides the bridge for local generation and deployment.</p>
+    <section class="section minimal-section" id="workflow">
+      <div class="section-label">HOW IT WORKS</div>
+      <h2>From prompt to <em>workflow.</em></h2>
+      <p class="minimal-intro">Example: capture a new website lead, check the details, save it and notify your team.</p>
+
+      <div class="minimal-flow" aria-label="Illustrative workflow: Webhook trigger, check lead details, save to a spreadsheet, notify a team">
+        <article class="minimal-node">
+          <span>TRIGGER</span>
+          <b>Webhook</b>
+          <small>New form submission</small>
+        </article>
+        <span class="minimal-arrow" aria-hidden="true">→</span>
+        <article class="minimal-node">
+          <span>CONDITION</span>
+          <b>IF</b>
+          <small>Check required fields</small>
+        </article>
+        <span class="minimal-arrow" aria-hidden="true">→</span>
+        <article class="minimal-node">
+          <span>ACTION</span>
+          <b>Google Sheets</b>
+          <small>Save the lead</small>
+        </article>
+        <span class="minimal-arrow" aria-hidden="true">→</span>
+        <article class="minimal-node">
+          <span>NOTIFICATION</span>
+          <b>Slack / Email</b>
+          <small>Notify your team</small>
+        </article>
       </div>
-      <div class="architecture-list">
-        <article><span>01</span><div><b>Kontrolled dashboard</b><p>The browser interface where you enter prompts, inspect generated workflows and confirm deployment.</p></div><small>HOSTED ON RENDER</small></article>
-        <article><span>02</span><div><b>Kontrolled Companion</b><p>A small local service that receives approved browser requests and forwards them to your local n8n instance.</p></div><small>RUNS ON YOUR COMPUTER</small></article>
-        <article><span>03</span><div><b>n8n + AI Workflow Factory</b><p>n8n hosts the configured generator workflow and is the engine that runs the workflows you choose to activate.</p></div><small>YOUR n8n INSTANCE</small></article>
+      <p class="minimal-caption">Illustrative n8n example, not a built-in template. The generated nodes depend on your prompt and configured integrations.</p>
+
+      <div class="minimal-steps">
+        <div><span>01</span><b>Describe</b><p>Tell Kontrolled what should happen and which apps are involved.</p></div>
+        <div><span>02</span><b>Review</b><p>Inspect the generated nodes, connections and setup requirements.</p></div>
+        <div><span>03</span><b>Deploy</b><p>Send it to your n8n instance. Workflows are deployed inactive.</p></div>
       </div>
-      <p class="truth-note"><span>i</span> Local workflows and schedules only run while your computer and n8n are running. Keep the n8n editor, API keys and Companion private. Kontrolled is not currently a multi-user SaaS or a credential vault.</p>
     </section>
 
-    <section class="closing reveal" id="follow">
-      <div class="closing-aura"></div>
-      <div class="section-label">04 <span>/</span> FOLLOW THE BUILD</div>
-      <h2>Useful software.<br>Built in the <em>open.</em></h2>
-      <p>Follow the product as the builders, integrations and safeguards improve. The goal is practical: fewer repetitive setup steps, with the important decisions still in your hands.</p>
-      <img class="closing-signature" src="kontrolled-k-mark.png" alt="Kontrolled K mark">
-      <a class="button button-gold closing-button" href="https://linktr.ee/kontrolled_" target="_blank" rel="noopener noreferrer">Follow Kontrolled <span>↗</span></a>
+    <section class="section minimal-section" id="tools">
+      <div class="section-label">KONTROLLED TOOLS</div>
+      <div class="minimal-tools">
+        <article>
+          <div class="tool-heading"><h3>Automation Builder</h3><span class="tool-status">EARLY MVP</span></div>
+          <p>Generate, inspect, validate and deploy n8n workflows.</p>
+          <a class="feature-link" href="https://kontrolled-backend.onrender.com/automation.html" target="_blank" rel="noopener noreferrer">Open Automation Builder ↗</a>
+        </article>
+        <article>
+          <div class="tool-heading"><h3>Website Builder</h3><span class="tool-status">IN DEVELOPMENT</span></div>
+          <p>Turn a website brief into HTML for preview and download. Requires a separately configured n8n Website Factory and local Companion.</p>
+          <a class="feature-link" href="https://kontrolled-backend.onrender.com/website-builder.html" target="_blank" rel="noopener noreferrer">Open Website Builder ↗</a>
+        </article>
+      </div>
     </section>
+
+    <p class="minimal-note">You connect app credentials in n8n, test the workflow and choose when to activate it. Local workflows run only while your computer and n8n are running. Kontrolled is an early-stage project, not a finished multi-user SaaS.</p>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer minimal-footer">
     <a class="brand footer-brand" href="#home"><img src="kontrolled-k-mark.png" alt=""><span>kontrolled<span class="brand-period">.</span></span></a>
-    <span class="footer-note">Build workflows. Review them. Keep control.</span>
+    <a class="footer-note" href="https://linktr.ee/kontrolled_" target="_blank" rel="noopener noreferrer">Follow the build ↗</a>
     <small>© <span id="year"></span> KONTROLLED</small>
   </footer>
 </body>
