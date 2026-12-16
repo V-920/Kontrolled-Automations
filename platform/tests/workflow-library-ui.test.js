@@ -7,10 +7,11 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
 test("Automation Builder exposes the local library save action and navigation", async () => {
   const html = await readFile(join(root, "automation.html"), "utf8");
   const js = await readFile(join(root, "automation.js"), "utf8");
+  const libraryHtml = await readFile(join(root, "workflow-library.html"), "utf8");
   assert.match(html, /id="saveWorkflowBtn"/);
   assert.match(html, /id="saveWorkflowStatus"/);
   assert.match(html, /href="\/workflow-library\.html">Workflow Library<\/a>/);
-  assert.match(html, /id="exportBtn"/);
+  assert.match(libraryHtml, /id="exportBtn"/);
   assert.doesNotMatch(html, /\\n\s*Workflow Library/);
   assert.match(js, /workflowReviewed/);
   assert.match(js, /editingLibraryId/);
