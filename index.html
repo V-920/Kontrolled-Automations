@@ -4,19 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080706">
-  <meta name="description" content="Kontrolled is building a simpler way to create digital experiences and connect the workflows behind them.">
-  <title>Kontrolled — Make digital work move</title>
+  <meta name="description" content="Kontrolled turns plain-language briefs into n8n workflows you can review and deploy to your own n8n instance.">
+  <title>Kontrolled — Build n8n workflows</title>
   <link rel="icon" type="image/png" href="kontrolled-k-mark.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 <body>
-  <canvas id="cosmos" aria-hidden="true"></canvas>
-  <div class="grain" aria-hidden="true"></div>
-
   <header class="site-header">
     <a class="brand" href="#home" aria-label="Kontrolled home">
       <img src="kontrolled-k-mark.png" alt="">
@@ -26,150 +23,84 @@
       <span></span><span></span>
     </button>
     <nav class="nav" id="site-nav" aria-label="Main navigation">
-      <a href="#why">The idea</a>
-      <a href="#platform">The platform</a>
-      <a href="#how">How it works</a>
-      <a class="nav-cta" href="https://linktr.ee/kontrolled_" target="_blank" rel="noopener noreferrer">Follow the build <span>↗</span></a>
+      <a href="#workflow">Workflow</a>
+      <a href="#tools">Tools</a>
+      <a class="nav-cta" href="https://kontrolled-backend.onrender.com/automation.html" target="_blank" rel="noopener noreferrer">Open builder <span>↗</span></a>
     </nav>
   </header>
 
   <main id="home">
-    <section class="hero">
-      <div class="hero-copy reveal">
-        <div class="eyebrow"><span class="status-dot"></span> A CONNECTED WORKSPACE IS TAKING SHAPE</div>
-        <h1>Your digital work<br>should move as <em>one.</em></h1>
-        <p class="hero-sub">Your website is what people see. Your workflows are what keep things moving. Kontrolled is building a simpler way to bring both into the same direction.</p>
-        <div class="hero-actions">
-          <a class="button button-gold" href="#platform">See what we're building <span>↘</span></a>
-          <a class="text-link" href="https://linktr.ee/kontrolled_" target="_blank" rel="noopener noreferrer">Follow the journey <span>↗</span></a>
-        </div>
-        <div class="hero-proof"><span class="proof-line"></span> Built for people turning ideas into useful digital systems.</div>
-      </div>
-
-      <div class="hero-visual" id="hero-visual" aria-label="An animated illustration of the Kontrolled platform connecting a website and an automated workflow">
-        <div class="visual-aura"></div>
-        <div class="orbit orbit-one"></div>
-        <div class="orbit orbit-two"></div>
-        <div class="orbit orbit-three"></div>
-        <div class="orbit-core">
-          <div class="core-halo"></div>
-          <img src="kontrolled-k-mark.png" alt="" class="core-mark">
-          <span class="core-caption">KONTROLLED</span>
-        </div>
-        <div class="orbit-node node-web">
-          <span class="node-symbol">▤</span>
-          <span><b>Website</b><small>The experience</small></span>
-          <i>01</i>
-        </div>
-        <div class="orbit-node node-flow">
-          <span class="node-symbol">⌘</span>
-          <span><b>Workflows</b><small>The engine</small></span>
-          <i>02</i>
-        </div>
-        <div class="orbit-node node-connect">
-          <span class="node-symbol">✳</span>
-          <span><b>Connected</b><small>The direction</small></span>
-          <i>03</i>
-        </div>
-        <div class="visual-coordinate coordinate-top">SYSTEM / 001</div>
-        <div class="visual-coordinate coordinate-bottom">IDEAS INTO MOTION <span>✦</span></div>
-      </div>
-      <a class="scroll-cue" href="#why" aria-label="Scroll to discover the idea"><span></span></a>
-    </section>
-
-    <section class="section why" id="why">
-      <div class="section-label">01 <span>/</span> THE PROBLEM</div>
-      <div class="why-grid">
-        <h2>Too many tools.<br><em>Too much friction.</em></h2>
-        <div class="why-copy">
-          <p>A digital idea rarely lives in one place. A website handles the front end. Forms collect information. Other tools move it around. Repetitive tasks still need attention.</p>
-          <p>That can make simple work feel scattered. Kontrolled is being built around a better question: what if the experience and the work behind it felt more connected?</p>
-        </div>
-      </div>
-      <div class="friction-row">
-        <article><span>01</span><b>Create the experience</b><small>Give your idea a clear place online.</small></article>
-        <article><span>02</span><b>Connect the moving parts</b><small>Bring tools and information together.</small></article>
-        <article><span>03</span><b>Keep work moving</b><small>Reduce the repeatable tasks around it.</small></article>
+    <section class="minimal-hero">
+      <p class="eyebrow"><span class="status-dot"></span> AN n8n WORKFLOW BUILDER</p>
+      <h1>Turn a task into<br><em>an n8n workflow.</em></h1>
+      <p class="hero-sub">Describe an automation in plain language. Kontrolled generates the workflow, checks its structure and helps deploy it to your n8n instance.</p>
+      <div class="hero-actions">
+        <a class="button button-gold" href="https://kontrolled-backend.onrender.com/automation.html" target="_blank" rel="noopener noreferrer">Open Automation Builder <span>↗</span></a>
+        <a class="text-link" href="#workflow">See how it works ↓</a>
       </div>
     </section>
 
-    <section class="section platform" id="platform">
-      <div class="section-label">02 <span>/</span> WHAT WE'RE BUILDING</div>
-      <div class="section-heading">
-        <h2>Two building blocks.<br><em>One bigger picture.</em></h2>
-        <p>Kontrolled is taking shape around two connected capabilities. Here's where each part stands today.</p>
-      </div>
+    <section class="section minimal-section" id="workflow">
+      <div class="section-label">HOW IT WORKS</div>
+      <h2>From prompt to <em>workflow.</em></h2>
+      <p class="minimal-intro">Example: capture a new website lead, check the details, save it and notify your team.</p>
 
-      <div class="feature-grid">
-        <article class="feature-card reveal">
-          <div class="feature-top"><span>01 — WEBSITE CREATION</span><span class="feature-index">01</span></div>
-          <div class="feature-art website-art" aria-hidden="true">
-            <div class="browser-shell">
-              <div class="browser-top"><i></i><i></i><i></i><span>YOUR NEXT IDEA</span></div>
-              <div class="browser-page">
-                <div class="browser-nav"><b></b><i></i><i></i><i></i></div>
-                <div class="browser-layout">
-                  <div><small>MADE AROUND YOUR IDEA</small><strong>Bring it<br>to life.</strong><i></i><i></i><span></span></div>
-                  <div class="browser-image"></div>
-                </div>
-                <div class="browser-blocks"><i></i><i></i><i></i></div>
-              </div>
-            </div>
-            <div class="art-spark spark-one">✦</div><div class="art-spark spark-two">✧</div>
-          </div>
-          <div class="feature-status"><span>WEBSITE BUILDER</span><b class="status-development">IN DEVELOPMENT</b></div>
-          <h3>A digital home for your idea.</h3>
-          <p>Shape a website around your product, service or project, with a focused creation experience.</p>
+      <div class="minimal-flow" aria-label="Illustrative workflow: Webhook trigger, check lead details, save to a spreadsheet, notify a team">
+        <article class="minimal-node">
+          <span>TRIGGER</span>
+          <b>Webhook</b>
+          <small>New form submission</small>
         </article>
-
-        <article class="feature-card reveal">
-          <div class="feature-top"><span>02 — WORKFLOW AUTOMATION</span><span class="feature-index">02</span></div>
-          <div class="feature-art automation-art" aria-hidden="true">
-            <div class="workflow-window">
-              <div class="workflow-head"><span>WORKFLOW CANVAS</span><i>● LOCAL PREVIEW</i></div>
-              <div class="workflow-line"></div>
-              <div class="workflow-node"><span>↳</span><div><b>Start with a prompt</b><small>Describe the task</small></div><em>01</em></div>
-              <div class="workflow-line"></div>
-              <div class="workflow-node"><span>✳</span><div><b>Build a workflow</b><small>Connect the steps</small></div><em>02</em></div>
-              <div class="workflow-line"></div>
-              <div class="workflow-node"><span>✓</span><div><b>Review and deploy</b><small>Keep control of the flow</small></div><em>03</em></div>
-            </div>
-            <div class="art-spark spark-one">✦</div><div class="art-spark spark-two">✧</div>
-          </div>
-          <div class="feature-status"><span>WORKFLOW BUILDER</span><b class="status-mvp">EARLY MVP</b></div>
-          <h3>Let repeatable work flow.</h3>
-          <p>Turn a plain-language description into an n8n workflow starting point, then review it before connecting it to your setup.</p>
+        <span class="minimal-arrow" aria-hidden="true">→</span>
+        <article class="minimal-node">
+          <span>CONDITION</span>
+          <b>IF</b>
+          <small>Check required fields</small>
+        </article>
+        <span class="minimal-arrow" aria-hidden="true">→</span>
+        <article class="minimal-node">
+          <span>ACTION</span>
+          <b>Google Sheets</b>
+          <small>Save the lead</small>
+        </article>
+        <span class="minimal-arrow" aria-hidden="true">→</span>
+        <article class="minimal-node">
+          <span>NOTIFICATION</span>
+          <b>Slack / Email</b>
+          <small>Notify your team</small>
         </article>
       </div>
-      <p class="truth-note"><span>i</span> Kontrolled is a development-stage product. The website builder is still in development; the workflow builder is an early MVP. Availability and capabilities may change.</p>
-    </section>
+      <p class="minimal-caption">Illustrative n8n example, not a built-in template. The generated nodes depend on your prompt and configured integrations.</p>
 
-    <section class="section how" id="how">
-      <div class="section-label">03 <span>/</span> THE EXPERIENCE WE'RE WORKING TOWARD</div>
-      <div class="section-heading">
-        <h2>From a rough idea<br><em>to a working flow.</em></h2>
-        <p>The direction is simple: make the path from describing what you need to shaping a useful digital system easier to follow.</p>
-      </div>
-      <div class="steps">
-        <article class="step reveal"><span>STEP 01</span><div class="step-icon">⌁</div><h3>Start with the idea</h3><p>Describe the website you want to create or the task you want to simplify.</p></article>
-        <article class="step reveal"><span>STEP 02</span><div class="step-icon">✳</div><h3>Shape the result</h3><p>Build the digital experience or generate a workflow starting point to review.</p></article>
-        <article class="step reveal"><span>STEP 03</span><div class="step-icon">↗</div><h3>Connect with control</h3><p>Refine the result, connect the right tools and decide what is ready to run.</p></article>
+      <div class="minimal-steps">
+        <div><span>01</span><b>Describe</b><p>Tell Kontrolled what should happen and which apps are involved.</p></div>
+        <div><span>02</span><b>Review</b><p>Inspect the generated nodes, connections and setup requirements.</p></div>
+        <div><span>03</span><b>Deploy</b><p>Send it to your n8n instance. Workflows are deployed inactive.</p></div>
       </div>
     </section>
 
-    <section class="closing reveal" id="follow">
-      <div class="closing-aura"></div>
-      <div class="section-label">04 <span>/</span> FOLLOW THE BUILD</div>
-      <h2>The next chapter<br>is being <em>built now.</em></h2>
-      <p>Kontrolled is still taking shape. Follow along for progress, experiments and the next pieces as they come together.</p>
-      <img class="closing-signature" src="kontrolled-k-mark.png" alt="Kontrolled K mark">
-      <a class="button button-gold closing-button" href="https://linktr.ee/kontrolled_" target="_blank" rel="noopener noreferrer">Follow Kontrolled <span>↗</span></a>
+    <section class="section minimal-section" id="tools">
+      <div class="section-label">KONTROLLED TOOLS</div>
+      <div class="minimal-tools">
+        <article>
+          <div class="tool-heading"><h3>Automation Builder</h3><span class="tool-status">EARLY MVP</span></div>
+          <p>Generate, inspect, validate and deploy n8n workflows.</p>
+          <a class="feature-link" href="https://kontrolled-backend.onrender.com/automation.html" target="_blank" rel="noopener noreferrer">Open Automation Builder ↗</a>
+        </article>
+        <article>
+          <div class="tool-heading"><h3>Website Builder</h3><span class="tool-status">IN DEVELOPMENT</span></div>
+          <p>Turn a website brief into HTML for preview and download. Requires a separately configured n8n Website Factory and local Companion.</p>
+          <a class="feature-link" href="https://kontrolled-backend.onrender.com/website-builder.html" target="_blank" rel="noopener noreferrer">Open Website Builder ↗</a>
+        </article>
+      </div>
     </section>
+
+    <p class="minimal-note">You connect app credentials in n8n, test the workflow and choose when to activate it. Local workflows run only while your computer and n8n are running. Kontrolled is an early-stage project, not a finished multi-user SaaS.</p>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer minimal-footer">
     <a class="brand footer-brand" href="#home"><img src="kontrolled-k-mark.png" alt=""><span>kontrolled<span class="brand-period">.</span></span></a>
-    <span class="footer-note">Digital experiences, connected by design.</span>
+    <a class="footer-note" href="https://linktr.ee/kontrolled_" target="_blank" rel="noopener noreferrer">Follow the build ↗</a>
     <small>© <span id="year"></span> KONTROLLED</small>
   </footer>
 </body>
