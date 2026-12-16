@@ -413,3 +413,56 @@ button { font: inherit; }
   .architecture-list article { grid-template-columns: 25px minmax(0,1fr); gap: 10px; }
   .architecture-list article>small { grid-column: 2; text-align: left; }
 }
+
+
+/* Minimal product demo */
+.minimal-hero { width: min(900px,calc(100% - 48px)); margin: 0 auto; padding: 112px 0 105px; }
+.minimal-hero .eyebrow { margin: 0; }
+.minimal-hero h1 { margin: 25px 0 18px; font: 800 clamp(48px,7vw,76px)/1.04 Manrope,sans-serif; letter-spacing: -.075em; }
+.minimal-hero h1 em { color: var(--gold-light); font-style: normal; }
+.minimal-hero .hero-sub { max-width: 590px; font-size: 14px; }
+.minimal-hero .hero-actions { margin-top: 25px; }
+.minimal-section { padding: 65px 0; }
+.minimal-section h2 { margin: 16px 0 10px; font-size: clamp(34px,4.5vw,49px); }
+.minimal-intro { margin: 0; color: var(--muted); font-size: 12px; }
+.minimal-flow { display: flex; align-items: stretch; gap: 12px; margin-top: 27px; }
+.minimal-node { flex: 1 1 0; min-width: 0; padding: 16px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--panel); }
+.minimal-node>span { display: block; margin-bottom: 13px; color: var(--gold); font-size: 8px; font-weight: 700; letter-spacing: 1.2px; }
+.minimal-node b,.minimal-node small { display: block; }
+.minimal-node b { font: 700 13px Manrope,sans-serif; overflow-wrap: anywhere; }
+.minimal-node small { margin-top: 6px; color: var(--muted); font-size: 9px; line-height: 1.5; }
+.minimal-arrow { align-self: center; color: var(--gold); font-size: 17px; }
+.minimal-caption { margin: 12px 0 0; color: var(--dim); font-size: 9px; line-height: 1.6; }
+.minimal-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 25px; margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--line); }
+.minimal-steps>div>span { display: block; margin-bottom: 10px; color: var(--gold); font-size: 9px; }
+.minimal-steps b { font: 700 13px Manrope,sans-serif; }
+.minimal-steps p { margin: 6px 0 0; color: var(--muted); font-size: 10px; line-height: 1.7; }
+.minimal-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
+.minimal-tools article { padding: 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.tool-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.tool-heading h3 { margin: 0; font: 700 16px Manrope,sans-serif; }
+.tool-status { color: var(--gold); font-size: 7px; font-weight: 700; letter-spacing: 1px; }
+.minimal-tools article p { min-height: 42px; margin: 11px 0 0; color: var(--muted); font-size: 10px; line-height: 1.7; }
+.minimal-tools .feature-link { margin-top: 15px; }
+.minimal-note { width: min(var(--max),calc(100% - 64px)); margin: 0 auto; padding: 0 0 35px; color: var(--dim); font-size: 9px; line-height: 1.7; }
+.minimal-footer { min-height: 72px; }
+.minimal-footer .footer-note { color: var(--muted); font-size: 10px; }
+@media(max-width:640px) {
+  .minimal-hero { width: calc(100% - 36px); padding: 82px 0 70px; }
+  .minimal-hero h1 { font-size: clamp(43px,11vw,58px); }
+  .minimal-hero .hero-sub { font-size: 12px; }
+  .minimal-hero .hero-actions { align-items: flex-start; flex-direction: column; gap: 15px; }
+  .minimal-section { padding: 48px 0; }
+  .minimal-flow { display: grid; grid-template-columns: 1fr; gap: 7px; }
+  .minimal-node { padding: 13px; }
+  .minimal-node>span { margin-bottom: 5px; }
+  .minimal-arrow { justify-self: center; transform: rotate(90deg); line-height: 1; }
+  .minimal-steps { grid-template-columns: 1fr; gap: 18px; margin-top: 32px; }
+  .minimal-steps>div { display: grid; grid-template-columns: 25px 1fr; column-gap: 10px; }
+  .minimal-steps>div>span { grid-row: span 2; margin: 2px 0 0; }
+  .minimal-steps p { margin-top: 3px; }
+  .minimal-tools { grid-template-columns: 1fr; }
+  .minimal-tools article p { min-height: 0; }
+  .minimal-note { width: calc(100% - 36px); }
+  .minimal-footer { gap: 12px; }
+}
