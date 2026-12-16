@@ -124,6 +124,13 @@
      Import your Website Factory workflow into the same local n8n instance, configure its Header Auth credential to match <code>GENERATOR_WEBHOOK_SECRET</code> in your local <code>platform/.env</code>, and activate the workflow. Set <code>WEBSITE_GENERATOR_WEBHOOK_URL</code> to its Production URL, for example <code>http://127.0.0.1:5678/webhook/website-factory</code>. Restart the Companion after changing the environment file. The hosted Website Builder sends requests through the local Companion; it does not require a public tunnel.
     </p>
     <h2>
+     Windows one-click startup
+    </h2>
+    <p>After configuring <code>platform/.env</code>, open PowerShell in the repository root and run:</p>
+    <pre><code>Set-ExecutionPolicy -Scope Process Bypass
+.\\platform\\scripts\\Install-Kontrolled-Shortcut.ps1</code></pre>
+    <p>This creates a desktop shortcut. The shortcut starts Docker Desktop if needed, starts n8n, waits for its health endpoint, starts the local Companion, and opens the Automation Builder. It requires Docker, Node.js 20.11+, npm and a configured environment file; it does not install prerequisites or create credentials.</p>
+    <h2>
      4. Start Kontrolled
     </h2>
     <pre><code>npm start</code></pre>
@@ -148,11 +155,13 @@
     <p>
      Connect the local companion first; this enables the Generate button. The browser sends the prompt to the Companion, which calls your local n8n factory webhook. Generate or import a workflow, validate it, then deploy locally. After a successful deployment, Kontrolled opens your local n8n editor in a new tab. The workflow is created inactive. Connect any required credentials, inspect every node, test the workflow and activate it yourself when satisfied.
     </p>
+    <h2>Local workflow library</h2>
+    <p>After connecting the local Companion, use <a href="/workflow-library.html">Workflow Library</a> to view workflows saved on this computer, edit them in the Automation Builder, export a private JSON backup, or deploy an inactive copy to local n8n. The library is stored under <code>platform/data/workflows</code> and is excluded from Git.</p>
     <div class="notice">
      <strong>
       Limitations:
      </strong>
-     Local workflows run only while your computer and Docker service are running. Webhook triggers that must receive requests from the public internet need a secure, reachable webhook URL or tunnel. Do not expose the n8n editor or Docker socket directly to the internet. This local setup is a developer MVP, not a one-click installer.
+     Local workflows run only while your computer and Docker service are running. Webhook triggers that must receive requests from the public internet need a secure, reachable webhook URL or tunnel. Do not expose the n8n editor or Docker socket directly to the internet. This local setup is a developer MVP, not a signed native installer; the Windows shortcut is an initial PowerShell-based launcher.
     </div>
     <p>
      <a class="btn primary" href="/automation.html">
