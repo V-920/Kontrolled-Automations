@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
-import { once } from "node:events";
+import { once } from "node:events";\nimport { mkdtemp, rm } from "node:fs/promises";\nimport { tmpdir } from "node:os";\nimport { join } from "node:path";
 
 function listen(server) {
     return new Promise(resolve => server.listen(0, "127.0.0.1", () => resolve(server.address().port)));
@@ -171,4 +171,36 @@ test("Companion proxies Website Factory generation only for paired, allowed-orig
     const data = await response.json();
     assert.match(data.html, /<!doctype html>/i);
     assert.equal(data.title, "Test site");
+});
+
+test("Companion requires pairing and supports local workflow library CRUD", async t => {
+    const directory = await mkdtemp(join(tmpdir(), "kontrolled-companion-library-"));
+    const companionPort = await new Promise(resolve => {
+        const probe = createServer();
+        probe.listen(0, "127.0.0.1", () => { const port = probe.address().port; probe.close(() => resolve(port)); });
+    });
+    const origin = "https://kontrolled.example";
+    const child = spawn(process.execPath, ["companion/index.js"], {
+        cwd: fileURLToPath(new URL("..", import.meta.url)),
+        env: { ...process.env, COMPANION_PORT: String(companionPort), COMPANION_TOKEN: "test-companion-token", KONTROLLED_APP_ORIGINS: origin, LOCAL_N8N_API_KEY: "", KONTROLLED_WORKFLOW_DIR: directory },
+        stdio: "ignore",
+    });
+    t.after(async () => { child.kill(); await rm(directory, { recursive: true, force: true }); });
+    const base = "http://127.0.0.1:" + companionPort;
+    await waitForHealth(base, child);
+    const headers = { Origin: origin, "Content-Type": "application/json", "X-Companion-Token": "test-companion-token" };
+    const unauthorized = await fetch(base + "/workflows", { headers: { Origin: origin } });
+    assert.equal(unauthorized.status, 401);
+    const saved = await fetch(base + "/workflows", { method: "POST", headers, body: JSON.stringify({ workflow: { name: "Saved locally", nodes: [], connections: {} } }) });
+    assert.equal(saved.status, 201);
+    const item = (await saved.json()).workflow;
+    const loaded = await fetch(base + "/workflows/" + item.id, { headers });
+    assert.equal(loaded.status, 200);
+    assert.equal((await loaded.json()).workflow.workflow.name, "Saved locally");
+    const listed = await fetch(base + "/workflows", { headers });
+    assert.equal((await listed.json()).workflows.length, 1);
+    const deleted = await fetch(base + "/workflows/" + item.id, { method: "DELETE", headers });
+    assert.equal(deleted.status, 200);
+    const missing = await fetch(base + "/workflows/" + item.id, { headers });
+    assert.equal(missing.status, 404);
 });

@@ -147,7 +147,7 @@
         $('workflowSummary').classList.remove('hidden');
         $('workflowSummary').innerHTML = `<strong class="good">✓ Structure looks valid</strong><p>${escapeHtml(data.summary?.name || workflow.name)} · ${data.summary?.nodes ?? workflow.nodes.length} nodes</p>${(data.warnings || []).length ? `<p class="warn">${data.warnings.map(escapeHtml).join('<br>')}</p>` : '<p>No structural warnings were reported.</p>'}<p>Validation checks JSON structure and references. It does not execute the workflow or verify external credentials.</p><label style="display:flex;align-items:flex-start;gap:9px;margin-top:14px;color:#d2c7af;font-size:11px;letter-spacing:0"><input id="reviewConfirmed" type="checkbox" style="margin-top:2px" ${workflowReviewed ? 'checked' : ''}> I have reviewed this workflow and understand that required app credentials must be configured inside n8n before testing or activation.</label>`;
         $('reviewConfirmed').addEventListener('change', event => { workflowReviewed = event.target.checked; });
-        setStatus('validationStatus', 'Workflow structure validated.', 'success');
+        setStatus('validationStatus', 'Workflow structure validated.', 'success');\n        if ($('saveWorkflowBtn')) $('saveWorkflowBtn').disabled = !localConnected;
         return true;
     }
     catch (e) {
@@ -160,7 +160,7 @@
             workflow = null;
         return false;
     } }
-    workflowBox.addEventListener('input', () => { workflowReviewed = false; });
+    workflowBox.addEventListener('input', () => { workflowReviewed = false; if ($('saveWorkflowBtn')) $('saveWorkflowBtn').disabled = true; });\n    $('saveWorkflowBtn')?.addEventListener('click', async () => { try { if (!localConnected) throw new Error('Connect the local Companion before saving.'); const w = parseWorkflow(workflowBox.value); const response = await fetch(getCompanionBase().replace(/\\/$/, '') + '/workflows', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Companion-Token': $('companionToken').value }, body: JSON.stringify({ workflow: w }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Could not save workflow.'); setStatus('saveWorkflowStatus', 'Saved locally: ' + data.workflow.name, 'success'); } catch (error) { setStatus('saveWorkflowStatus', error.message, 'error'); } });
     $('workflowFile').addEventListener('change', async (e) => { const file = e.target.files?.[0]; if (!file)
         return; try {
         workflowBox.value = await file.text();
