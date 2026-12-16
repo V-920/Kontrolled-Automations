@@ -200,6 +200,12 @@ test("Companion requires pairing and supports local workflow library CRUD", asyn
     const loaded = await fetch(base + "/workflows/" + item.id, { headers });
     assert.equal(loaded.status, 200);
     assert.equal((await loaded.json()).workflow.workflow.name, "Saved locally");
+
+    const updated = await fetch(base + "/workflows/" + item.id, { method: "PUT", headers, body: JSON.stringify({ workflow: { name: "Saved locally v2", nodes: [], connections: {} } }) });
+    assert.equal(updated.status, 200);
+    const updatedRecord = (await updated.json()).workflow;
+    assert.equal(updatedRecord.id, item.id);
+    assert.equal(updatedRecord.version, 2);
     const listed = await fetch(base + "/workflows", { headers });
     assert.equal((await listed.json()).workflows.length, 1);
     const deleted = await fetch(base + "/workflows/" + item.id, { method: "DELETE", headers });
