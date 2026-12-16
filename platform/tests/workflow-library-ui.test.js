@@ -27,5 +27,5 @@ test("Workflow Library opens the n8n tab before asynchronous deployment", async 
 
 test("Local workflow data directory is excluded from Git", async () => {
   const ignore = await readFile(join(root, "..", ".gitignore"), "utf8");
-  assert.ok(ignore.split(/\\r?\\n/).includes("data/"));
+  assert.ok(ignore.split("\\n").includes("data/"));
 });
