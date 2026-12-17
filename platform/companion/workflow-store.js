@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 
 const MAX_BYTES = 1_000_000;
+const MAX_IMPORT_COUNT = 100;
 const ID_RE = /^[a-f0-9-]{36}$/i;
 
 function normalizeWorkflow(value) {
@@ -47,6 +48,32 @@ export function createWorkflowStore(directory) {
     async save(input) {
       const workflow = normalizeWorkflow(input.workflow), now = new Date().toISOString();
       return write({ id:randomUUID(), name:String(input.name || workflow.name || "Untitled workflow").trim().slice(0,120) || "Untitled workflow", description:String(input.description || "").trim().slice(0,500), createdAt:now, updatedAt:now, version:1, deployedAt:null, n8nWorkflowId:null, workflow });
+    },
+    async importBackup(backup) {
+      if (!backup || typeof backup !== "object" || Array.isArray(backup) || backup.format !== "kontrolled-workflow-library" || backup.version !== 1 || !Array.isArray(backup.workflows)) {
+        throw new Error("This is not a supported Kontrolled workflow-library backup (version 1).");
+      }
+      if (backup.workflows.length > MAX_IMPORT_COUNT) {
+        throw new Error("A backup can contain at most 100 workflows.");
+      }
+      const prepared = backup.workflows.map((item, index) => {
+        if (!item || typeof item !== "object" || Array.isArray(item)) {
+          throw new Error("Backup workflow " + (index + 1) + " is not a valid record.");
+        }
+        return {
+          workflow: normalizeWorkflow(item.workflow),
+          name: item.name,
+          description: item.description,
+        };
+      });
+      const imported = [];
+      try {
+        for (const item of prepared) imported.push(await this.save(item));
+      } catch (error) {
+        await Promise.all(imported.map(record => this.remove(record.id)));
+        throw error;
+      }
+      return imported;
     },
     async update(id,input) {
       const current = await read(id); if (!current) return null;

@@ -78,6 +78,10 @@ const server = http.createServer(async (req, res) => {
             const record = await workflowStore.save(await body(req));
             return reply(res, 201, { workflow: { id: record.id, name: record.name, description: record.description, createdAt: record.createdAt, updatedAt: record.updatedAt, version: record.version } });
         }
+        if (req.method === "POST" && url.pathname === "/workflows/import") {
+            const imported = await workflowStore.importBackup(await body(req));
+            return reply(res, 201, { imported: imported.length, workflows: imported.map(record => ({ id: record.id, name: record.name, version: record.version })) });
+        }
         const workflowMatch = url.pathname.match(/^\/workflows\/([a-f0-9-]{36})$/i);
         if (workflowMatch && req.method === "GET") {
             const record = await workflowStore.get(workflowMatch[1]);
@@ -140,7 +144,7 @@ const server = http.createServer(async (req, res) => {
     }
     catch (error) {
         const message = String(error.message || "Unexpected error").slice(0, 300);
-        const status = /8–6,000|must be valid|too large/i.test(message) ? 400 : /not configured|Set .*GENERATOR_WEBHOOK/i.test(message) ? 503 : 502;
+        const status = /8–6,000|must be valid|too large|invalid JSON|supported Kontrolled|at most 100|Backup workflow|valid n8n workflow/i.test(message) ? 400 : /not configured|Set .*GENERATOR_WEBHOOK/i.test(message) ? 503 : 502;
         return reply(res, status, { error: message });
     }
 });
