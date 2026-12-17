@@ -1,4 +1,4 @@
-# Kontrolled security review — 7 December 2026
+# Kontrolled security review — 17 December 2026
 
 This is an engineering review of the current development MVP, not a penetration test, certification, or approval for public multi-customer use.
 
@@ -7,7 +7,7 @@ This is an engineering review of the current development MVP, not a penetration 
 ### Hosted backend
 - The backend access token is compared using a timing-safe comparison.
 - Deployment and remote connection routes require the backend token.
-- Workflow structure validation is read-only and intentionally does not require the deployment token; it accepts bounded JSON input and does not deploy or access credentials.
+- Workflow structure validation is read-only and intentionally does not require the deployment token; it accepts bounded JSON input and does not deploy or access credentials. It also displays advisory warnings for known host-command, host-file-access, and custom-code node types; those warnings are not exhaustive.
 - Remote n8n connections require HTTPS, reject local/private/reserved destinations, resolve DNS before connecting, and pin the verified address for both connection testing and later deployment.
 - The original remote hostname remains in use for TLS certificate verification.
 - n8n API responses are size-limited and requests have a timeout.
