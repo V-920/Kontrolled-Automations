@@ -20,3 +20,22 @@ test("workflow store rejects malformed, oversized and path-like input", async t 
   await assert.rejects(store.get("../../outside"),/Invalid workflow ID/i);
   await assert.rejects(store.save({workflow:{name:"Huge",nodes:[{data:"x".repeat(1_000_100)}],connections:{}}}),/1 MB/i);
 });
+test("workflow store restores a version 1 backup with fresh inactive library records", async t => {
+  const dir = await mkdtemp(join(tmpdir(),"kontrolled-library-import-")); t.after(() => rm(dir,{recursive:true,force:true}));
+  const store = createWorkflowStore(dir);
+  const backup = { format:"kontrolled-workflow-library", version:1, workflows:[{id:"old-id",name:"Imported lead flow",description:"From backup",deployedAt:"2020-01-01",workflow:sample}] };
+  const imported = await store.importBackup(backup);
+  assert.equal(imported.length,1);
+  assert.notEqual(imported[0].id,"old-id");
+  assert.equal(imported[0].name,"Imported lead flow");
+  assert.equal(imported[0].deployedAt,null);
+  assert.equal((await store.list()).length,1);
+});
+test("workflow store validates the whole backup before writing and rolls back failed imports", async t => {
+  const dir = await mkdtemp(join(tmpdir(),"kontrolled-library-invalid-import-")); t.after(() => rm(dir,{recursive:true,force:true}));
+  const store = createWorkflowStore(dir);
+  await assert.rejects(store.importBackup({format:"wrong",version:1,workflows:[]}),/supported Kontrolled/i);
+  await assert.rejects(store.importBackup({format:"kontrolled-workflow-library",version:1,workflows:[{workflow:sample},{workflow:{nodes:[]}}]}),/valid n8n workflow/i);
+  assert.equal((await store.list()).length,0);
+  await assert.rejects(store.importBackup({format:"kontrolled-workflow-library",version:1,workflows:Array.from({length:101},()=>({workflow:sample}))}),/at most 100/i);
+});
