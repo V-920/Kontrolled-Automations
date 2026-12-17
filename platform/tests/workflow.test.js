@@ -35,3 +35,20 @@ test('creates an inactive-safe payload without imported IDs or active state', ()
     assert.equal(payload.active, undefined);
     assert.equal(payload.name, valid.name);
 });
+
+test('warns when a workflow can execute commands, access host files, or run custom code', () => {
+    const risky = {
+        ...valid,
+        nodes: [
+            ...valid.nodes,
+            { id: '3', name: 'Run command', type: 'n8n-nodes-base.executeCommand', parameters: {} },
+            { id: '4', name: 'Read local file', type: 'n8n-nodes-base.readWriteFile', parameters: {} },
+            { id: '5', name: 'Custom logic', type: 'n8n-nodes-base.code', parameters: {} }
+        ]
+    };
+    const result = validateWorkflow(risky);
+    assert.equal(result.valid, true);
+    assert.ok(result.warnings.some(w => /Run command.*run commands on the n8n host/i.test(w)));
+    assert.ok(result.warnings.some(w => /Read local file.*access files on the n8n host/i.test(w)));
+    assert.ok(result.warnings.some(w => /Code node "Custom logic".*custom JavaScript/i.test(w)));
+});

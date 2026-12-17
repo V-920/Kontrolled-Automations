@@ -55,6 +55,13 @@ export function validateWorkflow(input) {
             }
             if (node.credentials && (typeof node.credentials !== "object" || Array.isArray(node.credentials)))
                 errors.push(`Node ${node.name} has an invalid credentials field.`);
+            const nodeType = typeof node.type === "string" ? node.type.replace(/^n8n-nodes-base\./, "") : "";
+            if (["executeCommand", "ssh"].includes(nodeType))
+                warnings.push(`Node "${node.name}" can run commands on the n8n host. Inspect every command and parameter before deployment.`);
+            if (["readWriteFile", "localFileTrigger"].includes(nodeType))
+                warnings.push(`Node "${node.name}" can access files on the n8n host. Check the paths and data being read or written before deployment.`);
+            if (nodeType === "code")
+                warnings.push(`Code node "${node.name}" executes custom JavaScript. Review the full code and its data access before deployment.`);
             if (node.position !== undefined && (!Array.isArray(node.position) || node.position.length !== 2 || !node.position.every(Number.isFinite)))
                 errors.push(`Node ${node.name || index + 1} has an invalid position.`);
             for (const key of Object.keys(node))
