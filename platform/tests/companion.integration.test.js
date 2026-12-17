@@ -148,7 +148,9 @@ test("Companion proxies Website Factory generation only for paired, allowed-orig
         body: "{}",
     });
     assert.equal(connect.status, 200);
-    assert.equal((await connect.json()).connected, true);
+    const connectData = await connect.json();
+    assert.equal(connectData.connected, true);
+    assert.match(connectData.message, /live webhook reachability will be checked when you generate/i);
 
     const denied = await fetch(base + "/generate/website", {
         method: "POST",
