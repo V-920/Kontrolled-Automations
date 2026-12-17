@@ -33,7 +33,7 @@ For local development, the UI's **Developer access settings** accepts `KONTROLLE
 4. Set `GENERATOR_WEBHOOK_URL=http://127.0.0.1:5678/webhook/automation-factory` in the local `.env`. This is the n8n Production URL on the same computer, not a public URL. Set `GENERATOR_WEBHOOK_SECRET` only if your factory checks the `X-Kontrolled-Generator-Key` header.
 5. Restart the local Kontrolled Companion after changing `.env`.
 
-The backend accepts the factory's structured wrapper and derives a basic configuration manifest from node credential references and trigger nodes. This is a starting point: users still authorize app credentials inside their own n8n instance. Factory validation is not a security audit or proof that a generated workflow is semantically correct.
+The backend accepts the factory's structured wrapper and derives a basic configuration manifest from node credential references and trigger nodes. This is a starting point: users still authorize app credentials inside their own n8n instance. Validation includes advisory warnings for built-in nodes that can run commands, access host files, or execute custom JavaScript. These warnings are not exhaustive and do not replace manual review. Factory validation is not a security audit or proof that a generated workflow is semantically correct.
 
 ## Website Builder
 
