@@ -55,7 +55,7 @@ export function validateWorkflow(input) {
             }
             if (node.credentials && (typeof node.credentials !== "object" || Array.isArray(node.credentials)))
                 errors.push(`Node ${node.name} has an invalid credentials field.`);
-            const nodeType = typeof node.type === "string" ? node.type.replace(/^n8n-nodes-base\\./, "") : "";
+            const nodeType = typeof node.type === "string" ? node.type.replace(/^n8n-nodes-base\./, "") : "";
             if (["executeCommand", "ssh"].includes(nodeType))
                 warnings.push(`Node "${node.name}" can run commands on the n8n host. Inspect every command and parameter before deployment.`);
             if (["readWriteFile", "localFileTrigger"].includes(nodeType))
