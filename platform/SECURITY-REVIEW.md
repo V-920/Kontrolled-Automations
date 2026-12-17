@@ -33,7 +33,7 @@ This is an engineering review of the current development MVP, not a penetration 
 - The Companion uses a shared pairing token. There is no device registry, per-device revocation, or account-bound pairing.
 - The public validation endpoint and token-check endpoint do not yet have a production-grade rate limiter or abuse controls.
 - The app has no durable customer database, backup/recovery system, monitoring/alerting, or incident-response process.
-- The generated workflow is structurally checked, not semantically proven safe. Users must inspect every node, configure credentials inside n8n, test with non-sensitive data, and activate manually.
+- The generated workflow is structurally checked, not semantically proven safe. Validation warns about known host-command, host-file-access, and custom-code node types, but this is advisory and cannot identify every risky node or parameter. Users must inspect every node, configure credentials inside n8n, test with non-sensitive data, and activate manually.
 - The website generator is a separate integration and is not supplied by the AI Workflow Factory.
 - No independent penetration test or formal security assessment has been performed.
 - Commercial launch requires review of n8n licensing/OEM terms, privacy obligations, and applicable legal requirements.
