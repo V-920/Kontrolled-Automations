@@ -95,3 +95,25 @@ Completed in the merged security-hardening change:
 - Test remote connection and deployment with a dedicated HTTPS n8n test instance.
 - Test at least one external integration using a dedicated test account and non-sensitive sample data.
 - Production multi-user SaaS blockers remain: individual accounts, per-user authorization and tenant isolation, encrypted credential storage, device-specific pairing/revocation, durable storage, rate limiting/abuse controls, monitoring, backups, legal/privacy review, and n8n licensing review.
+
+
+## Quality and recovery pass — 17 December 2026
+
+Merged changes in this pass:
+
+- Clarified Website Builder connection status: pairing and webhook configuration are checked during connection; actual webhook reachability is tested when generation starts. The connection check does not trigger an AI workflow.
+- Added version 1 workflow-library backup restoration. Imports require Companion pairing, validate all records before writing, allow up to 100 workflows, create fresh local IDs, and do not overwrite existing entries or restore deployed-state markers.
+- Added advisory validation warnings for built-in n8n nodes that can run host commands, access host files, or execute custom JavaScript. Warnings do not replace a manual review or identify every potentially risky node.
+
+Verification:
+- PR #17 merged after CI passed.
+- PR #18 merged after CI passed: 31 tests passed, 0 failed.
+- PR #19 merged after CI passed: 32 tests passed, 0 failed.
+- GitHub Actions JavaScript syntax checks passed for the merged changes.
+- npm audit during CI reported 0 vulnerabilities in the installed dependency tree.
+
+Still requires owner testing:
+- Test workflow backup export and restore between two local library directories on Windows.
+- Confirm the new warning messages appear in the hosted Automation Builder before deployment.
+- Test Website Factory generation against the owner's live n8n instance and configured model credential.
+- Recheck Render deployment and the Windows one-click launcher on the actual owner machine.
