@@ -127,4 +127,7 @@ When reporting a bug, include the steps to reproduce it, the expected result, an
 ## Contributing
 
 Changes should include appropriate tests and documentation. Run the test suite before submitting a pull request. Do not commit local environment files, credentials, generated secrets, or private n8n data.
-\n## Local workflow library and Windows launcher\n\nKontrolled includes a local-first workflow library and Windows one-click startup scripts. See [platform README](platform/README.md#local-workflow-library-and-windows-one-click-startup) and the [local setup guide](platform/public/docs/local-setup.html). Run `platform/scripts/Install-Kontrolled-Shortcut.ps1` once after local setup to create a desktop shortcut.\n
+
+## Local workflow library and Windows launcher
+
+Kontrolled includes a local-first workflow library and Windows one-click startup scripts. See [platform README](platform/README.md#local-workflow-library-and-windows-one-click-startup) and the [local setup guide](platform/public/docs/local-setup.html). Run `platform/scripts/Install-Kontrolled-Shortcut.ps1` once after local setup to create a desktop shortcut.
