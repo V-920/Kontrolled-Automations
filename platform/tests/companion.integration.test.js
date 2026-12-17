@@ -215,3 +215,38 @@ test("Companion requires pairing and supports local workflow library CRUD", asyn
     const missing = await fetch(base + "/workflows/" + item.id, { headers });
     assert.equal(missing.status, 404);
 });
+
+
+test("Companion imports supported workflow-library backups only for paired, allowed-origin requests", async t => {
+    const directory = await mkdtemp(join(tmpdir(), "kontrolled-companion-import-"));
+    const companionPort = await new Promise(resolve => {
+        const probe = createServer();
+        probe.listen(0, "127.0.0.1", () => { const port = probe.address().port; probe.close(() => resolve(port)); });
+    });
+    const origin = "https://kontrolled.example";
+    const child = spawn(process.execPath, ["companion/index.js"], {
+        cwd: fileURLToPath(new URL("..", import.meta.url)),
+        env: { ...process.env, COMPANION_PORT: String(companionPort), COMPANION_TOKEN: "test-companion-token", KONTROLLED_APP_ORIGINS: origin, LOCAL_N8N_API_KEY: "", KONTROLLED_WORKFLOW_DIR: directory },
+        stdio: "ignore",
+    });
+    t.after(async () => { child.kill(); await rm(directory, { recursive: true, force: true }); });
+    const base = "http://127.0.0.1:" + companionPort;
+    await waitForHealth(base, child);
+    const headers = { Origin: origin, "Content-Type": "application/json", "X-Companion-Token": "test-companion-token" };
+    const backup = { format: "kontrolled-workflow-library", version: 1, workflows: [{ name: "Restored flow", description: "Imported safely", workflow: { name: "Restored flow", nodes: [], connections: {} } }] };
+
+    const unauthorized = await fetch(base + "/workflows/import", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify(backup) });
+    assert.equal(unauthorized.status, 401);
+
+    const invalid = await fetch(base + "/workflows/import", { method: "POST", headers, body: JSON.stringify({ format: "unknown", version: 1, workflows: [] }) });
+    assert.equal(invalid.status, 400);
+    assert.match((await invalid.json()).error, /supported Kontrolled/i);
+
+    const response = await fetch(base + "/workflows/import", { method: "POST", headers, body: JSON.stringify(backup) });
+    assert.equal(response.status, 201);
+    const result = await response.json();
+    assert.equal(result.imported, 1);
+    assert.equal(result.workflows[0].name, "Restored flow");
+    const listed = await fetch(base + "/workflows", { headers });
+    assert.equal((await listed.json()).workflows.length, 1);
+});
