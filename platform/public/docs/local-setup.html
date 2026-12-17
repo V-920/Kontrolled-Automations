@@ -156,7 +156,7 @@
      Connect the local companion first; this enables the Generate button. The browser sends the prompt to the Companion, which calls your local n8n factory webhook. Generate or import a workflow, validate it, then deploy locally. After a successful deployment, Kontrolled opens your local n8n editor in a new tab. The workflow is created inactive. Connect any required credentials, inspect every node, test the workflow and activate it yourself when satisfied.
     </p>
     <h2>Local workflow library</h2>
-    <p>After connecting the local Companion, use <a href="/workflow-library.html">Workflow Library</a> to view workflows saved on this computer, edit them in the Automation Builder, export a private JSON backup, or deploy an inactive copy to local n8n. The library is stored under <code>platform/data/workflows</code> and is excluded from Git.</p>
+    <p>After connecting the local Companion, use <a href="/workflow-library.html">Workflow Library</a> to view workflows saved on this computer, edit them in the Automation Builder, export a private JSON backup, import a version 1 JSON backup to restore workflows on another computer, or deploy an inactive copy to local n8n. Import creates fresh local entries and does not overwrite existing workflows or restore deployed-state markers. The library is stored under <code>platform/data/workflows</code> and is excluded from Git.</p>
     <div class="notice">
      <strong>
       Limitations:
