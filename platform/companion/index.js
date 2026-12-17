@@ -78,6 +78,10 @@ const server = http.createServer(async (req, res) => {
             const record = await workflowStore.save(await body(req));
             return reply(res, 201, { workflow: { id: record.id, name: record.name, description: record.description, createdAt: record.createdAt, updatedAt: record.updatedAt, version: record.version } });
         }
+        if (req.method === "POST" && url.pathname === "/workflows/import") {
+            const imported = await workflowStore.importBackup(await body(req));
+            return reply(res, 201, { imported: imported.length, workflows: imported.map(record => ({ id: record.id, name: record.name, version: record.version })) });
+        }
         const workflowMatch = url.pathname.match(/^\/workflows\/([a-f0-9-]{36})$/i);
         if (workflowMatch && req.method === "GET") {
             const record = await workflowStore.get(workflowMatch[1]);
