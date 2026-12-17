@@ -127,7 +127,7 @@ const server = http.createServer(async (req, res) => {
         if (req.method === "POST" && url.pathname === "/website/connect") {
             if (!WEBSITE_GENERATOR_WEBHOOK_URL)
                 return reply(res, 503, { error: "Set WEBSITE_GENERATOR_WEBHOOK_URL in your local .env file to the Website Factory Production URL." });
-            return reply(res, 200, { connected: true, message: "Local Companion is paired and the Website Factory webhook is configured." });
+            return reply(res, 200, { connected: true, message: "Local Companion paired. Website Factory URL is configured; live webhook reachability will be checked when you generate." });
         }
         if (req.method === "POST" && url.pathname === "/generate/website") {
             if (!WEBSITE_GENERATOR_WEBHOOK_URL)
