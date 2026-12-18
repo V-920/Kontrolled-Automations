@@ -28,7 +28,7 @@
     const count = () => { $('promptCount').textContent = `${prompt.value.length} / 6000`; };
     prompt.addEventListener('input', count);
     count();
-    const setStatus = (id, message, type = '') => { const el = $(id); el.textContent = message; el.className = `status ${type}`.trim(); };
+    function setStatus(id, message, type = '') { const el = $(id); el.textContent = message; el.className = `status ${type}`.trim(); }
     function openDeploymentTab() {
         // Open synchronously from the click gesture so popup blockers allow the tab.
         const tab = window.open('about:blank', '_blank');
