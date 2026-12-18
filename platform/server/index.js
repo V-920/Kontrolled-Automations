@@ -274,7 +274,7 @@ async function serveStatic(req, res, url) {
     }
     try {
         const data = await readFile(filePath);
-        res.writeHead(200, { "Content-Type": mime[extname(filePath)] || "application/octet-stream", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' http://127.0.0.1:4317 http://localhost:4317; object-src 'none'; base-uri 'self'; frame-ancestors 'none'" });
+        res.writeHead(200, { "Content-Type": mime[extname(filePath)] || "application/octet-stream", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self'; connect-src 'self' http://127.0.0.1:4317 http://localhost:4317; object-src 'none'; base-uri 'self'; frame-ancestors 'none'" });
         res.end(req.method === "HEAD" ? undefined : data);
     }
     catch {

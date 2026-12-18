@@ -29,3 +29,10 @@ test("Local workflow data directory is excluded from Git", async () => {
   const ignore = await readFile(join(root, "..", ".gitignore"), "utf8");
   assert.ok(ignore.split(String.fromCharCode(10)).includes("data/"));
 });
+
+
+test("Automation Builder status helper is hoisted before saved workflow restoration", async () => {
+  const js = await readFile(join(root, "automation.js"), "utf8");
+  assert.match(js, /function setStatus\(id, message, type = ''\)/);
+  assert.doesNotMatch(js, /const setStatus =/);
+});

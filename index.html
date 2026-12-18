@@ -39,36 +39,60 @@
         <a class="button button-gold" href="https://kontrolled-backend.onrender.com/automation.html" target="_blank" rel="noopener noreferrer">Open Automation Builder <span>↗</span></a>
         <a class="text-link" href="#workflow">See how it works ↓</a>
       </div>
+      <div class="hero-product-preview" role="group" aria-label="Illustrative preview of a personal automation workflow">
+        <div class="preview-window-bar">
+          <div class="preview-window-controls" aria-hidden="true"><span></span><span></span><span></span></div>
+          <span class="preview-window-title">KONTROLLED / AUTOMATION BUILDER</span>
+          <span class="preview-window-state">ILLUSTRATIVE VIEW</span>
+        </div>
+        <div class="preview-window-content">
+          <div class="preview-brief">
+            <span class="section-label">YOUR BRIEF</span>
+            <p>When a Gmail message arrives with my “Personal Task” label, create a Google Task with the subject and a short summary.</p>
+            <div class="preview-brief-meta"><span>PERSONAL AUTOMATION</span><span>PLAIN LANGUAGE</span></div>
+          </div>
+          <div class="preview-flow">
+            <span class="section-label">WORKFLOW STRUCTURE</span>
+            <div class="preview-flow-steps">
+              <div class="preview-flow-step"><span class="preview-step-number">01</span><div><b>Gmail trigger</b><small>Watch labelled messages</small></div></div>
+              <div class="preview-flow-step"><span class="preview-step-number">02</span><div><b>Check message</b><small>Read subject and sender</small></div></div>
+              <div class="preview-flow-step"><span class="preview-step-number">03</span><div><b>Google Tasks</b><small>Create a personal task</small></div></div>
+              <div class="preview-flow-step"><span class="preview-step-number">04</span><div><b>Confirmation</b><small>Send a completion notice</small></div></div>
+            </div>
+          </div>
+        </div>
+        <p class="preview-disclaimer">Illustrative preview only. Actual nodes depend on your prompt and configured n8n integrations.</p>
+      </div>
     </section>
 
     <section class="section minimal-section" id="workflow">
       <div class="section-label">HOW IT WORKS</div>
       <h2>From prompt to <em>workflow.</em></h2>
-      <p class="minimal-intro">Example: capture a new website lead, check the details, save it and notify your team.</p>
+      <p class="minimal-intro">Example: turn an email you label into a personal task, then get a confirmation.</p>
 
-      <div class="minimal-flow" aria-label="Illustrative workflow: Webhook trigger, check lead details, save to a spreadsheet, notify a team">
+      <div class="minimal-flow" aria-label="Illustrative workflow: Gmail trigger, check personal task label, create Google Task, send confirmation">
         <article class="minimal-node">
           <span>TRIGGER</span>
-          <b>Webhook</b>
-          <small>New form submission</small>
+          <b>Gmail</b>
+          <small>New labelled message</small>
         </article>
         <span class="minimal-arrow" aria-hidden="true">→</span>
         <article class="minimal-node">
-          <span>CONDITION</span>
-          <b>IF</b>
-          <small>Check required fields</small>
+          <span>FILTER</span>
+          <b>Personal Task</b>
+          <small>Check the email label</small>
         </article>
         <span class="minimal-arrow" aria-hidden="true">→</span>
         <article class="minimal-node">
           <span>ACTION</span>
-          <b>Google Sheets</b>
-          <small>Save the lead</small>
+          <b>Google Tasks</b>
+          <small>Create a personal task</small>
         </article>
         <span class="minimal-arrow" aria-hidden="true">→</span>
         <article class="minimal-node">
           <span>NOTIFICATION</span>
-          <b>Slack / Email</b>
-          <small>Notify your team</small>
+          <b>Email</b>
+          <small>Confirm task creation</small>
         </article>
       </div>
       <p class="minimal-caption">Illustrative n8n example, not a built-in template. The generated nodes depend on your prompt and configured integrations.</p>
