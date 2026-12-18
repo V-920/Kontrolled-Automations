@@ -1548,7 +1548,7 @@ body {
   border-radius: 10px;
   background: rgba(7,6,5,.68);
 }
-.deploy.section {
+#deploy.section {
   width: min(var(--app-width),calc(100% - 48px));
   padding: 42px 0 62px;
   border-top: 1px solid rgba(227,184,92,.18);
@@ -1618,9 +1618,9 @@ footer {
     padding: 76px 0 42px;
   }
   .page-hero h1 { font-size: clamp(42px,11vw,58px); }
-  .generator-wrap,.deploy.section { width: calc(100% - 36px); }
+  .generator-wrap,#deploy.section { width: calc(100% - 36px); }
   .builder { padding: 20px 17px; }
-  .deploy.section { padding: 32px 0 48px; }
+  #deploy.section { padding: 32px 0 48px; }
   .foot-bottom { width: calc(100% - 36px); }
 }
 @media(prefers-reduced-motion:reduce) {
