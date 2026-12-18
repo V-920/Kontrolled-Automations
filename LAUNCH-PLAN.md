@@ -1,0 +1,92 @@
+# Kontrolled launch readiness plan
+
+Last reviewed: 18 December 2026
+
+This plan separates a **controlled MVP release** from a **public multi-customer SaaS launch**. Passing the MVP gates does not mean the product is production SaaS or security-certified.
+
+## Current release position
+
+- [x] Core Automation Builder and Website Builder interfaces are deployed on Render.
+- [x] Landing page is published through GitHub Pages.
+- [x] CI checks JavaScript syntax, committed workflow JSON, dependency advisories, PowerShell parsing, and automated tests.
+- [x] Latest recorded automated suite: 33 tests passed, 0 failed (18 December 2026).
+- [x] Backend deployment for commit `00f24fb763b11f242f237059a725a3936a71611e` completed successfully on Render (18 December 2026).
+- [ ] Complete a fresh, real-browser smoke test of both builders after pulling the latest `main`.
+- [ ] Complete end-to-end tests against the actual local Companion, Automation Factory, Website Factory, and a dedicated n8n test instance.
+- [ ] Review and resolve the Render n8n service exposure and image-version controls described below.
+- [ ] Confirm the public-facing demo, setup guide, support route, and known limitations are accurate.
+
+## Gate A — controlled MVP / invited testers
+
+All items below should be checked before inviting external testers.
+
+### Product and installation
+- [ ] Fresh Windows setup from a clean folder, following only the published guide.
+- [ ] Confirm the desktop shortcut starts Docker/n8n/Companion and opens the expected builder.
+- [ ] Confirm the local Companion can be paired and disconnected cleanly.
+- [ ] Automation: generate, inspect, validate, review, deploy inactive, then manually test a simple workflow.
+- [ ] Automation: verify missing credentials are explained and configured only inside n8n.
+- [ ] Workflow Library: save, edit, export, import into a separate test library, and deploy an inactive copy.
+- [ ] Website Builder: generate a simple static page through the separate Website Factory, preview it in the sandbox, and download the HTML.
+- [ ] Verify clear errors for stopped Companion, stopped n8n, invalid token, unavailable webhook, malformed output, and timeouts.
+- [ ] Repeat the smoke test in a supported browser and at a narrow mobile viewport.
+- [ ] Verify GitHub Pages and Render pages load over HTTPS and all navigation links work.
+
+### Security and operations
+- [ ] Use only dedicated test accounts and non-sensitive sample data.
+- [ ] Confirm all generated workflows are inactive until a human reviews, tests, and activates them.
+- [ ] Confirm no credentials, tokens, private workflow exports, or customer data are present in the repository, screenshots, or public issue reports.
+- [ ] Keep the Companion, n8n editor/API, Docker socket, and local data private; do not expose local ports publicly.
+- [ ] Review Render access controls for the hosted n8n service. The service configuration inspected on 18 December 2026 currently allows inbound traffic from `0.0.0.0/0`. Confirm that the n8n editor is protected by strong n8n authentication and determine a safe network policy that still supports required webhook traffic. Do not blindly IP-restrict it before validating legitimate webhook and owner access paths.
+- [ ] Replace the mutable `n8nio/n8n:latest` image reference with a tested, pinned version and document the upgrade/rollback procedure.
+- [ ] Confirm Render service health, deploy history, error logs, restart behavior, and the free-plan cold-start limitation.
+- [ ] Create and test a backup/restore procedure for n8n data before storing anything important.
+
+### Communication
+- [ ] State clearly that this is an early-stage, controlled MVP, not a production multi-tenant SaaS.
+- [ ] Explain that the Website Builder needs a separate configured Website Factory workflow.
+- [ ] Explain that local schedules run only while the computer, Docker, and n8n are running.
+- [ ] Explain that n8n credentials are configured by the user inside n8n; Kontrolled does not create third-party credentials.
+- [ ] Provide a clear way to report bugs and a response expectation for invited testers.
+- [ ] Do not collect personal, customer, or production data during the MVP test.
+
+## Gate B — public multi-customer SaaS
+
+**Not ready. Do not market the current build as a production SaaS.** The following work is required before opening it to unrestricted public use:
+
+- [ ] Real user authentication, per-user authorization, tenant isolation, and account recovery.
+- [ ] Encrypted, durable credential storage with access controls, rotation, revocation, and audit logging.
+- [ ] Device-specific Companion pairing, revocation, and secure lifecycle management.
+- [ ] Rate limiting, abuse prevention, quotas, and operational monitoring/alerting.
+- [ ] Durable storage, backups, restore drills, incident response, and support process.
+- [ ] Independent security assessment and remediation of findings.
+- [ ] Privacy policy, terms, data-retention/deletion policy, and applicable legal review.
+- [ ] Review n8n licensing/OEM terms for the exact intended commercial distribution model.
+- [ ] Billing, pricing, cancellation/refund handling, and customer support only if a paid service is introduced.
+- [ ] Load, failure-recovery, and end-to-end tests for the actual supported deployment configurations.
+
+## Release-day runbook
+
+1. Freeze feature changes; accept only launch-blocking fixes.
+2. Pull the release commit locally and run `npm ci` and `npm test` from `platform/`.
+3. Run the full Gate A smoke test using dedicated test accounts and non-sensitive data.
+4. Confirm GitHub Actions is green and the intended Render deployment is live.
+5. Check `/api/health`, Render events, and recent error logs.
+6. Verify the public landing page, dashboard navigation, setup instructions, and bug-report path.
+7. Publish release notes that state what is included, known limitations, and supported setup.
+8. Invite a small, named tester group first. Pause invitations if errors, security concerns, or data-loss risks appear.
+
+## Current known boundaries
+
+- Shared-token access is not customer authentication or tenant isolation.
+- Remote n8n API keys are held in backend process memory for a limited period in this development build.
+- The local Companion uses a shared pairing token and is intended as a single-user local bridge.
+- The app does not provide a production credential vault, durable customer database, or account-level audit trail.
+- Workflow validation is structural and advisory; it does not prove that generated workflows are safe or semantically correct.
+- Deployments create inactive workflows. Users must inspect, configure credentials, test, and activate them.
+- The Website Factory is a separate integration from the AI Workflow Factory.
+- No independent penetration test or formal security certification has been completed.
+
+## Decision rule
+
+A controlled MVP release may proceed only after every Gate A item is verified and the n8n exposure/version risks are resolved. Public multi-customer SaaS release requires Gate B to be completed and independently reviewed.
