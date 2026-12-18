@@ -68,31 +68,31 @@
     <section class="section minimal-section" id="workflow">
       <div class="section-label">HOW IT WORKS</div>
       <h2>From prompt to <em>workflow.</em></h2>
-      <p class="minimal-intro">Example: capture a new website lead, check the details, save it and notify your team.</p>
+      <p class="minimal-intro">Example: turn an email you label into a personal task, then get a confirmation.</p>
 
-      <div class="minimal-flow" aria-label="Illustrative workflow: Webhook trigger, check lead details, save to a spreadsheet, notify a team">
+      <div class="minimal-flow" aria-label="Illustrative workflow: Gmail trigger, check personal task label, create Google Task, send confirmation">
         <article class="minimal-node">
           <span>TRIGGER</span>
-          <b>Webhook</b>
-          <small>New form submission</small>
+          <b>Gmail</b>
+          <small>New labelled message</small>
         </article>
         <span class="minimal-arrow" aria-hidden="true">→</span>
         <article class="minimal-node">
-          <span>CONDITION</span>
-          <b>IF</b>
-          <small>Check required fields</small>
+          <span>FILTER</span>
+          <b>Personal Task</b>
+          <small>Check the email label</small>
         </article>
         <span class="minimal-arrow" aria-hidden="true">→</span>
         <article class="minimal-node">
           <span>ACTION</span>
-          <b>Google Sheets</b>
-          <small>Save the lead</small>
+          <b>Google Tasks</b>
+          <small>Create a personal task</small>
         </article>
         <span class="minimal-arrow" aria-hidden="true">→</span>
         <article class="minimal-node">
           <span>NOTIFICATION</span>
-          <b>Slack / Email</b>
-          <small>Notify your team</small>
+          <b>Email</b>
+          <small>Confirm task creation</small>
         </article>
       </div>
       <p class="minimal-caption">Illustrative n8n example, not a built-in template. The generated nodes depend on your prompt and configured integrations.</p>
