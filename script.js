@@ -2,6 +2,38 @@
   const year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 
+  const countdown = document.getElementById("releaseCountdown");
+  if (countdown) {
+    const releaseAt = new Date(2027, 0, 1, 0, 0, 0, 0);
+    const fields = {
+      days: document.getElementById("countdownDays"),
+      hours: document.getElementById("countdownHours"),
+      minutes: document.getElementById("countdownMinutes"),
+      seconds: document.getElementById("countdownSeconds")
+    };
+    const caption = document.getElementById("countdownCaption");
+    const updateCountdown = () => {
+      const remaining = releaseAt.getTime() - Date.now();
+      if (remaining <= 0) {
+        countdown.hidden = true;
+        if (caption) caption.textContent = "The planned release date has arrived.";
+        return;
+      }
+      const totalSeconds = Math.floor(remaining / 1000);
+      const values = {
+        days: Math.floor(totalSeconds / 86400),
+        hours: Math.floor((totalSeconds % 86400) / 3600),
+        minutes: Math.floor((totalSeconds % 3600) / 60),
+        seconds: totalSeconds % 60
+      };
+      Object.entries(values).forEach(([key, value]) => {
+        if (fields[key]) fields[key].textContent = String(value).padStart(2, "0");
+      });
+    };
+    updateCountdown();
+    window.setInterval(updateCountdown, 1000);
+  }
+
   const menuButton = document.querySelector(".menu-toggle");
   const nav = document.querySelector("#site-nav");
   if (menuButton && nav) {
