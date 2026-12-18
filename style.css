@@ -173,3 +173,166 @@ button { font: inherit; }
   .countdown-grid>div { padding: 14px 4px; }
   .countdown-grid span { font-size: 7px; letter-spacing: .7px; }
 }
+
+
+/* Premium product preview and refined demo-page rhythm */
+.minimal-hero {
+  padding-bottom: 78px;
+  position: relative;
+}
+.minimal-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 8px;
+  left: -18%;
+  width: 90%;
+  height: 560px;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 38% 35%, rgba(227,184,92,.105), transparent 67%);
+}
+.hero-product-preview {
+  position: relative;
+  margin-top: 58px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(25,22,16,.97), rgba(10,9,7,.98) 68%);
+  box-shadow: 0 28px 90px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.025);
+}
+.hero-product-preview::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  width: 76%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(244,213,139,.7), transparent);
+}
+.preview-window-bar {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255,255,255,.015);
+}
+.preview-window-controls { display: flex; gap: 6px; }
+.preview-window-controls span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #71634a;
+}
+.preview-window-controls span:first-child { background: #b67a66; }
+.preview-window-controls span:nth-child(2) { background: #c5a15c; }
+.preview-window-controls span:nth-child(3) { background: #75977b; }
+.preview-window-title {
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.25px;
+}
+.preview-window-state {
+  margin-left: auto;
+  color: var(--gold-light);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.preview-window-content {
+  display: grid;
+  grid-template-columns: .9fr 1.1fr;
+  gap: 14px;
+  padding: 18px;
+}
+.preview-brief,.preview-flow {
+  min-width: 0;
+  padding: 21px;
+  border: 1px solid rgba(227,184,92,.14);
+  border-radius: 9px;
+  background: rgba(4,4,3,.42);
+}
+.preview-brief>p {
+  max-width: 370px;
+  margin: 18px 0 26px;
+  color: #e5ddcc;
+  font: 600 clamp(13px,1.6vw,17px)/1.7 "DM Sans",sans-serif;
+}
+.preview-brief-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.preview-brief-meta span {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--muted);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: .8px;
+}
+.preview-flow-steps {
+  display: grid;
+  gap: 8px;
+  margin-top: 13px;
+}
+.preview-flow-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(227,184,92,.13);
+  border-radius: 7px;
+  background: linear-gradient(100deg,rgba(227,184,92,.065),rgba(255,255,255,.012));
+}
+.preview-step-number {
+  flex: 0 0 25px;
+  color: var(--gold);
+  font: 700 9px Manrope,sans-serif;
+}
+.preview-flow-step b,.preview-flow-step small { display: block; }
+.preview-flow-step b {
+  color: var(--text);
+  font: 700 11px Manrope,sans-serif;
+}
+.preview-flow-step small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 9px;
+}
+.preview-disclaimer {
+  margin: 0;
+  padding: 0 18px 16px;
+  color: var(--dim);
+  font-size: 8px;
+}
+.minimal-node,.minimal-tools article {
+  border-radius: 10px;
+  background: linear-gradient(145deg,rgba(24,21,15,.94),rgba(13,12,9,.96));
+  box-shadow: 0 12px 35px rgba(0,0,0,.12);
+}
+.minimal-tools article {
+  padding: 23px;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+.minimal-tools article:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+}
+.button,.nav-cta { transition: background 160ms ease, border-color 160ms ease, transform 160ms ease; }
+.button-gold:hover { transform: translateY(-1px); }
+@media(max-width:640px) {
+  .minimal-hero { padding-bottom: 58px; }
+  .hero-product-preview { margin-top: 40px; }
+  .preview-window-bar { gap: 10px; padding: 0 12px; }
+  .preview-window-title { font-size: 7px; letter-spacing: .8px; }
+  .preview-window-state { font-size: 6px; }
+  .preview-window-content { grid-template-columns: 1fr; padding: 12px; }
+  .preview-brief,.preview-flow { padding: 16px; }
+  .preview-brief>p { margin: 12px 0 18px; }
+  .preview-disclaimer { padding: 0 12px 13px; line-height: 1.6; }
+}
