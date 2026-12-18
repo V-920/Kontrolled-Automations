@@ -179,6 +179,7 @@ button { font: inherit; }
 .minimal-hero {
   padding-bottom: 78px;
   position: relative;
+  isolation: isolate;
 }
 .minimal-hero::before {
   content: "";
@@ -335,4 +336,9 @@ button { font: inherit; }
   .preview-brief,.preview-flow { padding: 16px; }
   .preview-brief>p { margin: 12px 0 18px; }
   .preview-disclaimer { padding: 0 12px 13px; line-height: 1.6; }
+}
+
+@media(max-width:420px) {
+  .preview-window-state { display: none; }
+  .preview-window-title { white-space: nowrap; }
 }
