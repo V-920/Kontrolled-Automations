@@ -119,6 +119,7 @@ See the [MVP security review](platform/SECURITY-REVIEW.md) and [demo readiness c
 - [Platform setup and development guide](platform/README.md)
 - [Hosted dashboard + local Companion setup](platform/public/docs/local-setup.html)
 - [Demo readiness checklist](platform/DEMO-READINESS.md)
+- [Launch readiness plan and release gates](LAUNCH-PLAN.md)
 - [Security review](platform/SECURITY-REVIEW.md)
 - [Bug report template](platform/BUG-REPORT-TEMPLATE.md)
 
