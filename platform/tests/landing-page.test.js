@@ -38,8 +38,8 @@ test("interactive demo has matching controls and all three scenarios", () => {
 });
 
 test("hero layout has a working heading rule and mobile breakpoint", () => {
-  assert.match(css, /\.hero-copy h1\\s*\\{/);
-  assert.match(css, /@media\\s*\(max-width:\\s*760px\)/);
+  assert.ok(css.includes(".hero-copy h1 {"));
+  assert.ok(css.includes("@media(max-width:760px)"));
   assert.match(html, /class=["']hero-layout["']/);
   assert.match(html, /class=["']interactive-demo["']/);
 });
