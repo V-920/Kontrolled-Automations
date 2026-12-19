@@ -34,6 +34,62 @@
     window.setInterval(updateCountdown, 1000);
   }
 
+  const demoExamples = {
+    email: {
+      prompt: "When I label an email as “Personal Task”, create a Google Task with its subject and a short summary.",
+      steps: [
+        ["Gmail trigger", "Watch for labelled messages"],
+        ["Check label", "Continue only for “Personal Task”"],
+        ["Google Tasks", "Create a task from the email"],
+        ["Confirmation", "Notify when the task is created"]
+      ]
+    },
+    form: {
+      prompt: "When someone submits my website contact form, add their details to a spreadsheet and send me a notification.",
+      steps: [
+        ["Form trigger", "Receive a new form submission"],
+        ["Validate fields", "Check required contact details"],
+        ["Google Sheets", "Add a new spreadsheet row"],
+        ["Notification", "Send a submission alert"]
+      ]
+    },
+    calendar: {
+      prompt: "When a calendar event is approaching, send me a reminder with the event title and start time.",
+      steps: [
+        ["Schedule trigger", "Check upcoming calendar events"],
+        ["Find events", "Select events nearing their start"],
+        ["Prepare reminder", "Include title and start time"],
+        ["Send notification", "Deliver the reminder"]
+      ]
+    }
+  };
+  const demoButtons = document.querySelectorAll("[data-demo-example]");
+  const demoPrompt = document.getElementById("demoPrompt");
+  const demoFlow = document.getElementById("demoFlow");
+  const demoStepCount = document.getElementById("demoStepCount");
+  demoButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      const example = demoExamples[button.dataset.demoExample];
+      if (!example || !demoPrompt || !demoFlow) return;
+      demoButtons.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+      demoPrompt.textContent = example.prompt;
+      demoFlow.replaceChildren(...example.steps.map((step, index) => {
+        const item = document.createElement("li");
+        const number = document.createElement("span");
+        const content = document.createElement("div");
+        const title = document.createElement("b");
+        const detail = document.createElement("small");
+        number.textContent = String(index + 1).padStart(2, "0");
+        title.textContent = step[0];
+        detail.textContent = step[1];
+        content.append(title, detail);
+        item.append(number, content);
+        return item;
+      }));
+      if (demoStepCount) demoStepCount.textContent = example.steps.length + " STEPS";
+    });
+  });
+
   const menuButton = document.querySelector(".menu-toggle");
   const nav = document.querySelector("#site-nav");
   if (menuButton && nav) {
