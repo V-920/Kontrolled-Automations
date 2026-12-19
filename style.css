@@ -489,3 +489,79 @@ button { font: inherit; }
   .hero-layout .interactive-demo { margin-top: 0; }
   .hero-product-preview { margin-top: 42px; }
 }
+
+
+/* Quiet confidence cues: concise, factual product-control details */
+.hero-trust-strip {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 14px;
+  margin-top: 38px;
+  padding-top: 19px;
+  border-top: 1px solid var(--line);
+}
+.hero-trust-strip>div {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.trust-mark {
+  flex: 0 0 25px;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--gold-light);
+  font: 700 8px Manrope,sans-serif;
+}
+.hero-trust-strip b,.hero-trust-strip small { display: block; }
+.hero-trust-strip b { color: var(--text); font: 700 10px Manrope,sans-serif; }
+.hero-trust-strip small { margin-top: 3px; color: var(--muted); font-size: 9px; line-height: 1.5; }
+.workflow-details {
+  max-width: 720px;
+  margin-top: 42px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.workflow-details>.section-label { display: block; margin-bottom: 10px; }
+.workflow-details details { border-bottom: 1px solid var(--line); }
+.workflow-details summary {
+  position: relative;
+  padding: 14px 28px 14px 0;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.workflow-details summary::-webkit-details-marker { display: none; }
+.workflow-details summary::after {
+  content: "+";
+  position: absolute;
+  right: 3px;
+  top: 10px;
+  color: var(--gold-light);
+  font-size: 17px;
+  font-weight: 400;
+}
+.workflow-details details[open] summary::after { content: "−"; }
+.workflow-details details>p {
+  max-width: 650px;
+  margin: 0;
+  padding: 0 24px 14px 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.75;
+}
+.workflow-details summary:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+@media(max-width:640px) {
+  .hero-trust-strip { grid-template-columns: 1fr; gap: 13px; margin-top: 27px; }
+  .hero-trust-strip>div { align-items: center; }
+  .workflow-details { margin-top: 30px; }
+}
