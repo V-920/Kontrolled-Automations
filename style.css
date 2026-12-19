@@ -456,7 +456,7 @@ button { font: inherit; }
   gap: clamp(34px,5vw,76px);
 }
 .hero-copy { min-width: 0; }
-.hero-copy .minimal-hero h1 { max-width: 760px; }
+.hero-copy h1 { max-width: 760px; }
 .hero-copy .hero-sub { max-width: 620px; }
 .hero-layout .interactive-demo {
   min-width: 0;
