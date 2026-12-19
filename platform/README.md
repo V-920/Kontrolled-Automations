@@ -114,4 +114,11 @@ npm test
 
 The local Companion owns a local-first workflow library at `platform/data/workflows` (override with `KONTROLLED_WORKFLOW_DIR`). The data directory is ignored by Git because it contains user-created workflow definitions. Use the Workflow Library page to export a private JSON backup and import a supported version 1 backup to restore workflows on another computer. Imports create new local entries and never overwrite existing workflows or restore deployed-state markers. Save generated workflows from the Automation Builder, browse them at `/workflow-library.html`, edit them back in the builder, and deploy saved copies to local n8n. Library routes require the Companion pairing token and are served by the loopback-bound Companion. Records are stored as local JSON with restrictive file permissions and atomic writes. App credentials remain inside n8n. Deployments remain inactive.
 
-On Windows, after configuring `platform/.env`, run `platform/scripts/Install-Kontrolled-Shortcut.ps1` once. The desktop shortcut runs `Start-Kontrolled.ps1`, which checks/starts Docker Desktop, starts n8n with Docker Compose, waits for n8n health, starts the Companion if needed, and opens the Automation Builder. It does not install Docker or Node.js, create secrets, or configure n8n credentials. This is an initial PowerShell launcher, not a signed desktop installer.
+On Windows, after installing Docker Desktop and Node.js 20.11+, cloning the repository, and configuring `platform/.env`, open PowerShell in the repository root and run:
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
+.\platform\scripts\Install-Kontrolled-Shortcut.ps1
+```
+
+This creates a desktop shortcut named **Kontrolled**. Opening it runs `Start-Kontrolled.ps1`, which checks/starts Docker Desktop, starts n8n with Docker Compose, waits for n8n health, starts the Companion if needed, waits for the Companion health endpoint, and opens the hosted Automation Builder. It does not install Docker or Node.js, create secrets, or configure n8n credentials. This is an initial PowerShell launcher, not a signed desktop installer. The actual `.lnk` file is created on the user's PC when the installer is run; it is not committed to the repository.
