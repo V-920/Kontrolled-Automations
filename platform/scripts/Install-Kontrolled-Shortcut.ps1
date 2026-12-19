@@ -26,7 +26,7 @@ $memory = $null
 $writer = $null
 try {
   $source = [System.Drawing.Image]::FromFile($LogoPng)
-  $canvas = New-Object System.Drawing.Bitmap 256, 256
+  $canvas = [System.Drawing.Bitmap]::new(256, 256)
   $graphics = [System.Drawing.Graphics]::FromImage($canvas)
   $graphics.Clear([System.Drawing.Color]::Transparent)
   $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
@@ -45,7 +45,7 @@ try {
   $pngBytes = $memory.ToArray()
 
   # ICO header + one 256x256 PNG-backed image directory entry.
-  $writer = New-Object System.IO.BinaryWriter([System.IO.File]::Create($IconPath))
+  $writer = [System.IO.BinaryWriter]::new([System.IO.File]::Create($IconPath))
   $writer.Write([UInt16]0)
   $writer.Write([UInt16]1)
   $writer.Write([UInt16]1)
