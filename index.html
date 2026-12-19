@@ -32,6 +32,8 @@
 
   <main id="home">
     <section class="minimal-hero">
+      <div class="hero-layout">
+        <div class="hero-copy">
       <p class="eyebrow"><span class="status-dot"></span> AN n8n WORKFLOW BUILDER</p>
       <h1>Turn a task into<br><em>an n8n workflow.</em></h1>
       <p class="hero-sub">Describe an automation in plain language. Kontrolled generates the workflow, checks its structure and helps deploy it to your n8n instance.</p>
@@ -39,38 +41,40 @@
         <a class="button button-gold" href="https://kontrolled-backend.onrender.com/automation.html" target="_blank" rel="noopener noreferrer">Open Automation Builder <span>↗</span></a>
         <a class="text-link" href="#workflow">See how it works ↓</a>
       </div>
-      <section class="interactive-demo" aria-labelledby="interactive-demo-title">
-        <div class="interactive-demo-heading">
-          <div>
-            <span class="section-label">TRY THE DEMO</span>
-            <h2 id="interactive-demo-title">Pick a task. <em>See the flow.</em></h2>
-            <p>Switch between examples to preview how a plain-language request can become an n8n workflow.</p>
-          </div>
-          <span class="demo-mode-label">INTERACTIVE PREVIEW</span>
         </div>
-        <div class="demo-example-tabs" role="group" aria-label="Choose a workflow example">
-          <button class="demo-example-button" type="button" data-demo-example="email" aria-pressed="true">Email → Task</button>
-          <button class="demo-example-button" type="button" data-demo-example="form" aria-pressed="false">Form → Sheet</button>
-          <button class="demo-example-button" type="button" data-demo-example="calendar" aria-pressed="false">Calendar → Reminder</button>
-        </div>
-        <div class="demo-playground">
-          <div class="demo-prompt-panel">
-            <span class="section-label">EXAMPLE REQUEST</span>
-            <p id="demoPrompt" aria-live="polite">When I label an email as “Personal Task”, create a Google Task with its subject and a short summary.</p>
-            <a class="demo-open-builder" href="https://kontrolled-backend.onrender.com/automation.html" target="_blank" rel="noopener noreferrer">Build your own workflow ↗</a>
+        <section class="interactive-demo" aria-labelledby="interactive-demo-title">
+          <div class="interactive-demo-heading">
+            <div>
+              <span class="section-label">TRY THE DEMO</span>
+              <h2 id="interactive-demo-title">Pick a task. <em>See the flow.</em></h2>
+              <p>Switch between examples to preview how a plain-language request can become an n8n workflow.</p>
+            </div>
+            <span class="demo-mode-label">INTERACTIVE PREVIEW</span>
           </div>
-          <div class="demo-flow-panel">
-            <div class="demo-flow-header"><span class="section-label">WORKFLOW PREVIEW</span><span id="demoStepCount">4 STEPS</span></div>
-            <ol class="demo-flow-list" id="demoFlow" aria-live="polite">
-              <li><span>01</span><div><b>Gmail trigger</b><small>Watch for labelled messages</small></div></li>
-              <li><span>02</span><div><b>Check label</b><small>Continue only for “Personal Task”</small></div></li>
-              <li><span>03</span><div><b>Google Tasks</b><small>Create a task from the email</small></div></li>
-              <li><span>04</span><div><b>Confirmation</b><small>Notify when the task is created</small></div></li>
-            </ol>
+          <div class="demo-example-tabs" role="group" aria-label="Choose a workflow example">
+            <button class="demo-example-button" type="button" data-demo-example="email" aria-pressed="true">Email → Task</button>
+            <button class="demo-example-button" type="button" data-demo-example="form" aria-pressed="false">Form → Sheet</button>
+            <button class="demo-example-button" type="button" data-demo-example="calendar" aria-pressed="false">Calendar → Reminder</button>
           </div>
-        </div>
-        <p class="demo-preview-note">This is a local, illustrative preview—not a live workflow, integration test, or deployed automation. Actual nodes and setup depend on your prompt and n8n credentials.</p>
-      </section>
+          <div class="demo-playground">
+            <div class="demo-prompt-panel">
+              <span class="section-label">EXAMPLE REQUEST</span>
+              <p id="demoPrompt" aria-live="polite">When I label an email as “Personal Task”, create a Google Task with its subject and a short summary.</p>
+              <a class="demo-open-builder" href="https://kontrolled-backend.onrender.com/automation.html" target="_blank" rel="noopener noreferrer">Build your own workflow ↗</a>
+            </div>
+            <div class="demo-flow-panel">
+              <div class="demo-flow-header"><span class="section-label">WORKFLOW PREVIEW</span><span id="demoStepCount">4 STEPS</span></div>
+              <ol class="demo-flow-list" id="demoFlow" aria-live="polite">
+                <li><span>01</span><div><b>Gmail trigger</b><small>Watch for labelled messages</small></div></li>
+                <li><span>02</span><div><b>Check label</b><small>Continue only for “Personal Task”</small></div></li>
+                <li><span>03</span><div><b>Google Tasks</b><small>Create a task from the email</small></div></li>
+                <li><span>04</span><div><b>Confirmation</b><small>Notify when the task is created</small></div></li>
+              </ol>
+            </div>
+          </div>
+          <p class="demo-preview-note">This is a local, illustrative preview—not a live workflow, integration test, or deployed automation. Actual nodes and setup depend on your prompt and n8n credentials.</p>
+        </section>
+      </div>
       <div class="hero-product-preview" role="group" aria-label="Illustrative preview of a personal automation workflow">
         <div class="preview-window-bar">
           <div class="preview-window-controls" aria-hidden="true"><span></span><span></span><span></span></div>
