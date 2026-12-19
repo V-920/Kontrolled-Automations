@@ -18,9 +18,9 @@ test("landing page local assets exist", () => {
 });
 
 test("landing page IDs are unique and script ID lookups exist", () => {
-  const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map((match) => match[1]);
+  const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
   assert.equal(new Set(ids).size, ids.length, "HTML contains duplicate IDs");
-  const scriptIds = [...js.matchAll(/getElementById\\(["']([^"']+)["']\\)/g)]
+  const scriptIds = [...js.matchAll(/getElementById\(["']([^"']+)["']\)/g)]
     .map((match) => match[1]);
   for (const id of scriptIds) {
     assert.ok(ids.includes(id), `script.js references missing element #${id}`);
@@ -38,8 +38,8 @@ test("interactive demo has matching controls and all three scenarios", () => {
 });
 
 test("hero layout has a working heading rule and mobile breakpoint", () => {
-  assert.match(css, /\\.hero-copy h1\\s*\\{/);
-  assert.match(css, /@media\\s*\\(max-width:\\s*760px\\)/);
+  assert.match(css, /\.hero-copy h1\\s*\\{/);
+  assert.match(css, /@media\\s*\(max-width:\\s*760px\)/);
   assert.match(html, /class=["']hero-layout["']/);
   assert.match(html, /class=["']interactive-demo["']/);
 });
