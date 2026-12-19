@@ -117,7 +117,7 @@ The local Companion owns a local-first workflow library at `platform/data/workfl
 On Windows, after installing Docker Desktop and Node.js 20.11+, cloning the repository, and configuring `platform/.env`, open PowerShell in the repository root and run:
 
 ```powershell
-Set-ExecutionPolicy -Scope Process Bypass
+Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
 .\platform\scripts\Install-Kontrolled-Shortcut.ps1
 ```
 
