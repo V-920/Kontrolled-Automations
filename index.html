@@ -75,29 +75,10 @@
           <p class="demo-preview-note">This is a local, illustrative preview—not a live workflow, integration test, or deployed automation. Actual nodes and setup depend on your prompt and n8n credentials.</p>
         </section>
       </div>
-      <div class="hero-product-preview" role="group" aria-label="Illustrative preview of a personal automation workflow">
-        <div class="preview-window-bar">
-          <div class="preview-window-controls" aria-hidden="true"><span></span><span></span><span></span></div>
-          <span class="preview-window-title">KONTROLLED / AUTOMATION BUILDER</span>
-          <span class="preview-window-state">ILLUSTRATIVE VIEW</span>
-        </div>
-        <div class="preview-window-content">
-          <div class="preview-brief">
-            <span class="section-label">YOUR BRIEF</span>
-            <p>When a Gmail message arrives with my “Personal Task” label, create a Google Task with the subject and a short summary.</p>
-            <div class="preview-brief-meta"><span>PERSONAL AUTOMATION</span><span>PLAIN LANGUAGE</span></div>
-          </div>
-          <div class="preview-flow">
-            <span class="section-label">WORKFLOW STRUCTURE</span>
-            <div class="preview-flow-steps">
-              <div class="preview-flow-step"><span class="preview-step-number">01</span><div><b>Gmail trigger</b><small>Watch labelled messages</small></div></div>
-              <div class="preview-flow-step"><span class="preview-step-number">02</span><div><b>Check message</b><small>Read subject and sender</small></div></div>
-              <div class="preview-flow-step"><span class="preview-step-number">03</span><div><b>Google Tasks</b><small>Create a personal task</small></div></div>
-              <div class="preview-flow-step"><span class="preview-step-number">04</span><div><b>Confirmation</b><small>Send a completion notice</small></div></div>
-            </div>
-          </div>
-        </div>
-        <p class="preview-disclaimer">Illustrative preview only. Actual nodes depend on your prompt and configured n8n integrations.</p>
+      <div class="hero-trust-strip" aria-label="How Kontrolled keeps you in control">
+        <div><span class="trust-mark" aria-hidden="true">01</span><span><b>Review first</b><small>Workflows deploy inactive</small></span></div>
+        <div><span class="trust-mark" aria-hidden="true">02</span><span><b>Your credentials</b><small>Connect them in your n8n</small></span></div>
+        <div><span class="trust-mark" aria-hidden="true">03</span><span><b>Your environment</b><small>Local runs stay on your setup</small></span></div>
       </div>
     </section>
 
@@ -137,6 +118,22 @@
         <div><span>01</span><b>Describe</b><p>Tell Kontrolled what should happen and which apps are involved.</p></div>
         <div><span>02</span><b>Review</b><p>Inspect the generated nodes, connections and setup requirements.</p></div>
         <div><span>03</span><b>Deploy</b><p>Send it to your n8n instance. Workflows are deployed inactive.</p></div>
+      </div>
+
+      <div class="workflow-details">
+        <p class="section-label">BEFORE YOU BUILD</p>
+        <details>
+          <summary>Do I need to connect anything to explore the demo?</summary>
+          <p>No. The examples above are illustrative. To run a workflow, connect the required app credentials inside your own n8n instance.</p>
+        </details>
+        <details>
+          <summary>Will a generated workflow turn on automatically?</summary>
+          <p>No. Kontrolled deploys workflows inactive so you can inspect and test them before choosing to activate them.</p>
+        </details>
+        <details>
+          <summary>Where do my automations run?</summary>
+          <p>They run in your n8n environment. If you use local n8n, your computer and n8n need to be running for local automations to execute.</p>
+        </details>
       </div>
     </section>
 
