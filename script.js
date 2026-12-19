@@ -129,21 +129,6 @@
     revealItems.forEach(item => observer.observe(item));
   }
 
-  const visual = document.getElementById("hero-visual");
-  if (visual && !reducedMotion && window.matchMedia("(pointer: fine)").matches) {
-    visual.addEventListener("pointermove", event => {
-      const rect = visual.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width - 0.5;
-      const y = (event.clientY - rect.top) / rect.height - 0.5;
-      visual.style.setProperty("--mx", (y * -8).toFixed(2) + "deg");
-      visual.style.setProperty("--my", (x * 9).toFixed(2) + "deg");
-    });
-    visual.addEventListener("pointerleave", () => {
-      visual.style.setProperty("--mx", "0deg");
-      visual.style.setProperty("--my", "0deg");
-    });
-  }
-
   const canvas = document.getElementById("cosmos");
   if (!canvas) return;
   const ctx = canvas.getContext("2d", { alpha: true });
