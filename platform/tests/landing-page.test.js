@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
+
+const root = resolve(import.meta.dirname, "../..");
+const html = readFileSync(resolve(root, "index.html"), "utf8");
+const css = readFileSync(resolve(root, "style.css"), "utf8");
+const js = readFileSync(resolve(root, "script.js"), "utf8");
+
+test("landing page local assets exist", () => {
+  const references = [...html.matchAll(/(?:src|href)=["']([^"']+)["']/g)]
+    .map((match) => match[1])
+    .filter((value) => !/^(?:https?:|#|mailto:|tel:|data:)/.test(value));
+  for (const reference of references) {
+    assert.ok(existsSync(resolve(root, reference)), `Missing local asset: ${reference}`);
+  }
+});
+
+test("landing page IDs are unique and script ID lookups exist", () => {
+  const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map((match) => match[1]);
+  assert.equal(new Set(ids).size, ids.length, "HTML contains duplicate IDs");
+  const scriptIds = [...js.matchAll(/getElementById\\(["']([^"']+)["']\\)/g)]
+    .map((match) => match[1]);
+  for (const id of scriptIds) {
+    assert.ok(ids.includes(id), `script.js references missing element #${id}`);
+  }
+});
+
+test("interactive demo has matching controls and all three scenarios", () => {
+  for (const name of ["email", "form", "calendar"]) {
+    assert.match(html, new RegExp(`data-demo-example=["']${name}["']`));
+    assert.match(js, new RegExp(`^\\s*${name}: \\{`, "m"));
+  }
+  for (const id of ["demoPrompt", "demoFlow", "demoStepCount"]) {
+    assert.match(html, new RegExp(`id=["']${id}["']`));
+  }
+});
+
+test("hero layout has a working heading rule and mobile breakpoint", () => {
+  assert.match(css, /\\.hero-copy h1\\s*\\{/);
+  assert.match(css, /@media\\s*\\(max-width:\\s*760px\\)/);
+  assert.match(html, /class=["']hero-layout["']/);
+  assert.match(html, /class=["']interactive-demo["']/);
+});
+
+test("stylesheet braces are balanced", () => {
+  let depth = 0;
+  for (const character of css) {
+    if (character === "{") depth += 1;
+    if (character === "}") depth -= 1;
+    assert.ok(depth >= 0, "Unexpected closing CSS brace");
+  }
+  assert.equal(depth, 0, "Unclosed CSS block");
+});
