@@ -138,7 +138,7 @@ Kontrolled includes a local-first workflow library and Windows one-click startup
 The repository contains the launcher scripts, but the actual `Kontrolled.lnk` shortcut is created on your Windows PC only when you run the installer once. After cloning the repo and completing the local `platform/.env` setup, open PowerShell in the repository root and run:
 
 ```powershell
-Set-ExecutionPolicy -Scope Process Bypass
+Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
 .\platform\scripts\Install-Kontrolled-Shortcut.ps1
 ```
 
