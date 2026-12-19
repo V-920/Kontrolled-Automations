@@ -442,3 +442,50 @@ button { font: inherit; }
 @media(prefers-reduced-motion:reduce) {
   .demo-example-button { transition: none; }
 }
+
+
+/* Two-column hero: keep the interactive workflow preview visible above the fold */
+.minimal-hero {
+  width: min(1420px,calc(100% - 64px));
+  padding-top: clamp(76px,9vh,118px);
+}
+.hero-layout {
+  display: grid;
+  grid-template-columns: minmax(0,1.02fr) minmax(430px,.98fr);
+  align-items: center;
+  gap: clamp(34px,5vw,76px);
+}
+.hero-copy { min-width: 0; }
+.hero-copy .minimal-hero h1 { max-width: 760px; }
+.hero-copy .hero-sub { max-width: 620px; }
+.hero-layout .interactive-demo {
+  min-width: 0;
+  margin-top: 0;
+  padding: clamp(18px,2vw,27px);
+  border-color: rgba(227,184,92,.42);
+  box-shadow: 0 28px 85px rgba(0,0,0,.34), 0 0 55px rgba(227,184,92,.055);
+}
+.hero-layout .interactive-demo-heading { display: block; }
+.hero-layout .interactive-demo-heading h2 { font-size: clamp(23px,2.4vw,31px); }
+.hero-layout .demo-mode-label { display: inline-flex; margin-top: 12px; }
+.hero-layout .demo-example-tabs { gap: 6px; }
+.hero-layout .demo-example-button { padding-inline: 10px; }
+.hero-layout .demo-playground { grid-template-columns: 1fr; }
+.hero-layout .demo-prompt-panel>p { min-height: 0; }
+.hero-layout .demo-flow-list { gap: 6px; }
+.hero-layout .demo-flow-list li { padding: 8px 9px; }
+.hero-product-preview { margin-top: 68px; }
+
+@media(max-width:1000px) {
+  .minimal-hero { width: min(900px,calc(100% - 48px)); }
+  .hero-layout { grid-template-columns: minmax(0,1fr) minmax(350px,.92fr); gap: 26px; }
+  .minimal-hero h1 { font-size: clamp(46px,6vw,65px); }
+  .hero-layout .interactive-demo { padding: 17px; }
+  .hero-layout .demo-example-button { font-size: 8px; }
+}
+@media(max-width:760px) {
+  .minimal-hero { width: calc(100% - 36px); padding-top: 78px; }
+  .hero-layout { grid-template-columns: 1fr; gap: 32px; }
+  .hero-layout .interactive-demo { margin-top: 0; }
+  .hero-product-preview { margin-top: 42px; }
+}
