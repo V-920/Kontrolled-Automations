@@ -115,3 +115,20 @@ All items below should be checked before inviting external testers.
 ## Decision rule
 
 A controlled MVP release may proceed only after every Gate A item is verified and the n8n exposure/version risks are resolved. Public multi-customer SaaS release requires Gate B to be completed and independently reviewed.
+
+
+## Follow-up verification — 20 December 2026 (after PR #35)
+
+- [x] Merged PR #35: oversized API JSON requests now receive HTTP 413 without abruptly destroying the request connection; malformed JSON continues to return HTTP 400.
+- [x] Main-branch CI passed on merge commit `ff39c618925006edadbecf65c0695074f06ebc25` (run [50630876877](https://github.com/V-920/Kontrolled-Automations/actions/runs/50630876877)): Node.js 20 test suite passed (41 tests, 0 failures), Node.js 26 test job passed, JavaScript syntax checks passed, committed workflow JSON validation passed, dependency audit reported 0 vulnerabilities, and Windows PowerShell parsing passed.
+- [x] Render reports the backend deployment for the same commit as `live`.
+- [x] Static audit of the committed AI Workflow Factory JSON: valid JSON; 14 nodes; 16 connection edges; unique node names and IDs; no dangling connection references; inactive by default; all three language-model nodes use Google Gemini; no credential values are embedded.
+- [ ] Live browser and external HTTP smoke tests remain unverified in this audit environment. The public Pages/Render URLs were not retrievable through the available inspection path, and Render log retrieval returned a temporary 503. A live deployment status is not a substitute for an external request or an end-to-end n8n execution.
+
+### Remaining open security issues
+
+- [ ] [#23 — Harden hosted n8n network exposure](https://github.com/V-920/Kontrolled-Automations/issues/23): hosted n8n still has a broad inbound allow rule. Do not change it until editor authentication and required webhook/owner access paths are tested.
+- [ ] [#24 — Pin the hosted n8n image](https://github.com/V-920/Kontrolled-Automations/issues/24): hosted image still uses the mutable `n8nio/n8n:latest` reference. Do not change it until a backup has been restored to an isolated test instance and both factories pass.
+- [ ] [#34 — Trusted-proxy-aware rate limiting](https://github.com/V-920/Kontrolled-Automations/issues/34): no limiter was shipped because the exact trusted client-IP/origin-authentication contract is not sufficiently established. See the client-IP trust review in [SECURITY-REVIEW.md](platform/SECURITY-REVIEW.md).
+
+The repository-side work is in good shape, but Gate A remains blocked on real owner-machine testing, n8n authentication/network hardening, image upgrade safety, and backup/restore verification. Gate B remains out of scope for this controlled MVP.
