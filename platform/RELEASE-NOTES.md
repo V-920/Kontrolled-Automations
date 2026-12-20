@@ -1,10 +1,6 @@
 # Kontrolled 0.1.0 — controlled MVP release notes
 
-<text>
-
 **Status:** Draft for a controlled, invited-tester release. This is not a public SaaS launch announcement.
-
-</text>
 
 ## Included
 
