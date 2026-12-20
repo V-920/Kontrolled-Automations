@@ -39,27 +39,27 @@ test("backend proxies automation and website generation to their separate config
         for await (const chunk of req) raw += chunk;
         const body = JSON.parse(raw);
         received.push({ path: req.url, body, secret: req.headers["x-kontrolled-generator-key"] });
-        if (body.prompt.includes("simulate upstream failure")) {
+        if (body.prompt.toLowerCase().includes("simulate upstream failure")) {
             res.writeHead(503, { "Content-Type": "application/json" });
             res.end(JSON.stringify({ message: "Factory temporarily unavailable" }));
             return;
         }
-        if (body.prompt.includes("oversized upstream response")) {
+        if (body.prompt.toLowerCase().includes("oversized upstream response")) {
             res.writeHead(200, { "Content-Type": "application/json" });
             res.end(JSON.stringify({ html: "x".repeat(2_600_000) }));
             return;
         }
         res.writeHead(200, { "Content-Type": "application/json" });
-        if (req.url === "/automation" && body.prompt.includes("invalid workflow")) {
+        if (req.url === "/automation" && body.prompt.toLowerCase().includes("invalid workflow")) {
             res.end(JSON.stringify({ workflow: { name: "Broken", nodes: "not-an-array", connections: {} } }));
         } else if (req.url === "/automation") {
             res.end(JSON.stringify({
                 workflow: { name: "Generated workflow", nodes: [], connections: {} },
                 requirements: ["Configure credentials in n8n"],
             }));
-        } else if (req.url === "/website" && body.prompt.includes("missing html")) {
+        } else if (req.url === "/website" && body.prompt.toLowerCase().includes("missing html")) {
             res.end(JSON.stringify({ message: "No html returned" }));
-        } else if (req.url === "/website" && body.prompt.includes("oversized html")) {
+        } else if (req.url === "/website" && body.prompt.toLowerCase().includes("oversized html")) {
             res.end(JSON.stringify({ html: "x".repeat(2_000_001) }));
         } else if (req.url === "/website") {
             res.end(JSON.stringify({ html: "<!doctype html><html><body>Generated site</body></html>" }));
