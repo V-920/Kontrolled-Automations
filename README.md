@@ -125,6 +125,8 @@ See the [MVP security review](platform/SECURITY-REVIEW.md) and [demo readiness c
 - [Invited tester quickstart](platform/TESTER-QUICKSTART.md)
 - [Troubleshooting guide](platform/TROUBLESHOOTING.md)
 - [Upgrade and rollback runbook](platform/UPGRADE-ROLLBACK.md)
+- [Release notes draft](platform/RELEASE-NOTES.md)
+- [Tester feedback workflow](platform/TESTER-FEEDBACK.md)
 - [Bug report template](platform/BUG-REPORT-TEMPLATE.md)
 
 When reporting a bug, include the steps to reproduce it, the expected result, and the actual result. Remove tokens, API keys, passwords, private URLs, and personal data from logs before sharing them.
