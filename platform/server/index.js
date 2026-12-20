@@ -29,7 +29,15 @@ const GENERATOR_WEBHOOK_SECRET = process.env.GENERATOR_WEBHOOK_SECRET || "";
 const connections = new Map();
 const mime = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".json": "application/json; charset=utf-8" };
 function send(res, status, body) {
-    res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    res.writeHead(status, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "no-referrer",
+        "Cross-Origin-Resource-Policy": "same-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    });
     res.end(JSON.stringify(body));
 }
 function equalToken(a, b) {
@@ -67,6 +75,30 @@ function requireAccess(req, res) {
     }
     return true;
 }
+const MAX_GENERATOR_RESPONSE_BYTES = 2_500_000;
+
+async function readWebhookResponse(response) {
+    if (!response.body) return "";
+    const reader = response.body.getReader();
+    const chunks = [];
+    let size = 0;
+    try {
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            size += value.byteLength;
+            if (size > MAX_GENERATOR_RESPONSE_BYTES) {
+                await reader.cancel();
+                throw new Error("n8n webhook response is too large (2.5 MB limit).");
+            }
+            chunks.push(Buffer.from(value));
+        }
+    } finally {
+        reader.releaseLock();
+    }
+    return Buffer.concat(chunks).toString("utf8");
+}
+
 function safeError(error) {
     return String(error?.message || "Unexpected error").slice(0, 400);
 }
@@ -139,7 +171,7 @@ async function callN8nWebhook(webhookUrl, body, secret = "") {
         }
         throw new Error(`Could not reach the n8n webhook: ${safeError(error)} Check that n8n is running and the webhook URL is correct.`);
     }
-    const responseText = await response.text();
+    const responseText = await readWebhookResponse(response);
     let payload;
     try {
         payload = responseText ? JSON.parse(responseText) : {};
@@ -274,7 +306,7 @@ async function serveStatic(req, res, url) {
     }
     try {
         const data = await readFile(filePath);
-        res.writeHead(200, { "Content-Type": mime[extname(filePath)] || "application/octet-stream", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self'; connect-src 'self' http://127.0.0.1:4317 http://localhost:4317; object-src 'none'; base-uri 'self'; frame-ancestors 'none'" });
+        res.writeHead(200, { "Content-Type": mime[extname(filePath)] || "application/octet-stream", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY", "Permissions-Policy": "camera=(), microphone=(), geolocation=()", "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self'; connect-src 'self' http://127.0.0.1:4317 http://localhost:4317; object-src 'none'; base-uri 'self'; frame-ancestors 'none'" });
         res.end(req.method === "HEAD" ? undefined : data);
     }
     catch {
@@ -295,7 +327,7 @@ const server = http.createServer(async (req, res) => {
     catch (error) {
         if (!res.headersSent) {
             const message = safeError(error);
-            const upstreamFailure = /n8n returned|could not reach|took longer|non-JSON response/i.test(message);
+            const upstreamFailure = /n8n returned|could not reach|took longer|non-JSON response|webhook response is too large/i.test(message);
             send(res, upstreamFailure ? 502 : 400, { error: message });
         }
     }

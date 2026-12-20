@@ -48,6 +48,25 @@ The connected Render account was inspected separately from this code review:
 
 These are owner-operated deployment tasks. Do not apply an IP restriction or image upgrade without validating legitimate webhook and owner access paths and confirming a restorable backup.
 
+## Code-level review and hardening pass — 20 December 2026
+
+Additional repository checks and changes in the launch-completion work:
+
+- JSON API responses now include `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cross-Origin-Resource-Policy: same-origin`, and a restrictive `Permissions-Policy`.
+- Static responses include frame and permissions protections alongside the existing content security policy.
+- The backend caps n8n generator webhook response bodies at 2.5 MB before parsing JSON. This is separate from the 2 MB generated-website HTML limit and the 1 MB n8n API response limit.
+- Automated tests now cover malformed JSON, static path traversal, HEAD responses, security headers, separate factory proxying, invalid generated workflows, missing/oversized website output, upstream HTTP failures, and oversized upstream responses.
+
+Remaining code-level limitations identified:
+
+- The public read-only workflow validation endpoint and access-token check endpoint do not have a distributed rate limiter. A production rate limiter must use the trusted deployment/proxy client identity; blindly trusting arbitrary `X-Forwarded-For` values or rate-limiting Render's shared proxy address would be unsafe or disruptive.
+- Backend connection records and remote n8n API keys remain in process memory for up to 30 minutes. This is not durable, tenant-isolated credential storage and is unsuitable for a public multi-user service.
+- The in-memory connection map is process-local and has no cross-instance coordination or audit trail.
+- Static and API security headers are defense-in-depth; they do not replace authentication, authorization, input validation, secure deployment configuration or a penetration test.
+- No external penetration test, dependency supply-chain review, or live production attack simulation has been performed.
+
+The response-size limit and headers reduce specific risks but do not make the current shared-token MVP safe for unrestricted public access.
+
 ## Safe demo rules
 
 1. Keep access limited to people explicitly invited by the project owner.

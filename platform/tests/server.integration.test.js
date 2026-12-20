@@ -62,6 +62,10 @@ test("backend exposes health, allows read-only validation, and protects deployme
         service: "kontrolled-backend",
         version: "0.1.0",
     });
+    assert.equal(health.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(health.headers.get("x-frame-options"), "DENY");
+    assert.equal(health.headers.get("referrer-policy"), "no-referrer");
+    assert.equal(health.headers.get("cross-origin-resource-policy"), "same-origin");
 
     const accepted = await fetch(`${baseUrl}/api/workflows/validate`, {
         method: "POST",
@@ -105,4 +109,52 @@ test("backend exposes health, allows read-only validation, and protects deployme
     });
     assert.equal(protectedRoute.status, 401);
     assert.deepEqual(await protectedRoute.json(), { error: "Access token is missing or incorrect." });
+});
+
+
+test("backend rejects malformed JSON, blocks static traversal, and serves HEAD without a body", async t => {
+    const port = await reservePort();
+    const accessToken = "test-kontrolled-access-token";
+    const child = spawn(process.execPath, ["server/index.js"], {
+        cwd: fileURLToPath(new URL("..", import.meta.url)),
+        env: {
+            ...process.env,
+            NODE_ENV: "test",
+            HOST: "127.0.0.1",
+            PORT: String(port),
+            KONTROLLED_ACCESS_TOKEN: accessToken,
+        },
+        stdio: "ignore",
+    });
+    t.after(async () => {
+        if (child.exitCode === null) {
+            child.kill();
+            await new Promise(resolve => child.once("exit", resolve));
+        }
+    });
+
+    const baseUrl = `http://127.0.0.1:${port}`;
+    await waitForHealth(baseUrl, child);
+
+    const malformed = await fetch(`${baseUrl}/api/access/check`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{invalid-json",
+    });
+    assert.equal(malformed.status, 400);
+    assert.match((await malformed.json()).error, /valid JSON/i);
+
+    const traversal = await fetch(`${baseUrl}/%2e%2e%2f.env`);
+    assert.equal(traversal.status, 403);
+
+    const page = await fetch(`${baseUrl}/docs/local-setup.html`);
+    assert.equal(page.status, 200);
+    assert.match(page.headers.get("content-type"), /text\/html/i);
+    assert.equal(page.headers.get("x-frame-options"), "DENY");
+    assert.equal(page.headers.get("permissions-policy"), "camera=(), microphone=(), geolocation=()");
+    assert.match(await page.text(), /local setup/i);
+
+    const head = await fetch(`${baseUrl}/index.html`, { method: "HEAD" });
+    assert.equal(head.status, 200);
+    assert.equal(await head.text(), "");
 });

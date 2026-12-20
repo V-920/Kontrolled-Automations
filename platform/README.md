@@ -97,9 +97,19 @@ npm run format
 npm run format:check
 ```
 
+## Release and tester operations
+
+- [Controlled MVP release runbook](RELEASE-RUNBOOK.md)
+- [Invited tester quickstart](TESTER-QUICKSTART.md)
+- [Troubleshooting guide](TROUBLESHOOTING.md)
+- [Upgrade and rollback runbook](UPGRADE-ROLLBACK.md)
+- [Release notes draft](RELEASE-NOTES.md)
+- [Tester feedback workflow](TESTER-FEEDBACK.md)
+- [Bug report template](BUG-REPORT-TEMPLATE.md)
+
 ## Security review
 
-See [SECURITY-REVIEW.md](SECURITY-REVIEW.md) for implemented controls, known limitations, safe demo rules, and the remaining launch blockers. This is an engineering review, not a penetration test or production security certification.
+See [SECURITY-REVIEW.md](SECURITY-REVIEW.md) for implemented controls, code-review observations, known limitations, safe demo rules, and remaining launch blockers. This is an engineering review, not a penetration test or production security certification.
 
 Workflow validation is intentionally read-only and does not require the shared deployment token. Remote connection and deployment routes remain protected.
 
