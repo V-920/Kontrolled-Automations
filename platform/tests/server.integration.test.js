@@ -144,6 +144,14 @@ test("backend rejects malformed JSON, blocks static traversal, and serves HEAD w
     assert.equal(malformed.status, 400);
     assert.match((await malformed.json()).error, /valid JSON/i);
 
+    const oversized = await fetch(`${baseUrl}/api/access/check`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: "x".repeat(1_500_100) }),
+    });
+    assert.equal(oversized.status, 413);
+    assert.match((await oversized.json()).error, /too large/i);
+
     const traversal = await fetch(`${baseUrl}/%2e%2e%2f.env`);
     assert.equal(traversal.status, 403);
 

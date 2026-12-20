@@ -46,22 +46,52 @@ function equalToken(a, b) {
     const aa = Buffer.from(a), bb = Buffer.from(b);
     return aa.length === bb.length && crypto.timingSafeEqual(aa, bb);
 }
+class RequestBodyError extends Error {
+    constructor(message, statusCode = 400) {
+        super(message);
+        this.name = "RequestBodyError";
+        this.statusCode = statusCode;
+    }
+}
+
 function readBody(req, max = 1500000) {
     return new Promise((resolve, reject) => {
-        let body = "", size = 0;
-        req.on("data", chunk => { size += chunk.length; if (size > max) {
-            reject(new Error("Request is too large."));
-            req.destroy();
-        }
-        else
-            body += chunk; });
-        req.on("end", () => { try {
-            resolve(body ? JSON.parse(body) : {});
-        }
-        catch {
-            reject(new Error("Request body must be valid JSON."));
-        } });
-        req.on("error", reject);
+        const chunks = [];
+        let size = 0;
+        let settled = false;
+        let tooLarge = false;
+
+        const fail = error => {
+            if (settled) return;
+            settled = true;
+            reject(error);
+        };
+
+        req.on("data", chunk => {
+            if (tooLarge || settled) return;
+            size += chunk.length;
+            if (size > max) {
+                tooLarge = true;
+                chunks.length = 0;
+                fail(new RequestBodyError("Request body is too large.", 413));
+                return;
+            }
+            chunks.push(chunk);
+        });
+
+        req.on("end", () => {
+            if (settled) return;
+            try {
+                const body = Buffer.concat(chunks).toString("utf8");
+                const parsed = body ? JSON.parse(body) : {};
+                settled = true;
+                resolve(parsed);
+            } catch {
+                fail(new RequestBodyError("Request body must be valid JSON."));
+            }
+        });
+
+        req.on("error", error => fail(error));
     });
 }
 function requireAccess(req, res) {
@@ -328,7 +358,10 @@ const server = http.createServer(async (req, res) => {
         if (!res.headersSent) {
             const message = safeError(error);
             const upstreamFailure = /n8n returned|could not reach|took longer|non-JSON response|webhook response is too large/i.test(message);
-            send(res, upstreamFailure ? 502 : 400, { error: message });
+            const status = Number.isInteger(error?.statusCode) && error.statusCode >= 400 && error.statusCode <= 599
+                ? error.statusCode
+                : upstreamFailure ? 502 : 400;
+            send(res, status, { error: message });
         }
     }
 });
