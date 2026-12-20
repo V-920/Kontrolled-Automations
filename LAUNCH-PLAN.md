@@ -1,6 +1,6 @@
 # Kontrolled launch readiness plan
 
-Last reviewed: 18 December 2026
+Last reviewed: 20 December 2026
 
 This plan separates a **controlled MVP release** from a **public multi-customer SaaS launch**. Passing the MVP gates does not mean the product is production SaaS or security-certified.
 
@@ -15,6 +15,19 @@ This plan separates a **controlled MVP release** from a **public multi-customer 
 - [ ] Complete end-to-end tests against the actual local Companion, Automation Factory, Website Factory, and a dedicated n8n test instance.
 - [ ] Review and resolve the Render n8n service exposure and image-version controls described below.
 - [ ] Confirm the public-facing demo, setup guide, support route, and known limitations are accurate.
+
+## Repository and deployment audit — 20 December 2026
+
+The repository-side audit confirmed the following:
+
+- GitHub Actions Platform CI passed on the previous audit commit; the current PR extends coverage to Node.js 20 and Node.js 26 to cover the documented minimum and the observed Render runtime major.
+- GitHub Pages deployment and the Render backend deployment were reported healthy/live in the latest account inspection. This does not replace a real browser smoke test or end-to-end n8n workflow test.
+- The backend build log reported no dependency vulnerabilities at the time of inspection. CI continues to run `npm audit --audit-level=high`.
+- The hosted n8n service configuration permits inbound traffic from `0.0.0.0/0`. This is a network exposure finding, not proof that the n8n editor is unauthenticated. Verify n8n authentication and choose a network policy that preserves required webhook traffic before inviting testers.
+- The hosted n8n image still uses the mutable `n8nio/n8n:latest` tag. Pin a tested version only after backing up the data and confirming an upgrade/rollback path.
+- The Render backend runtime was observed on Node.js 26.15.1; CI now tests both Node.js 20 and Node.js 26.
+
+The following remain owner-side release blockers: real local Windows setup, real Companion pairing, Automation Factory and Website Factory execution, Gemini credentials, a dedicated n8n deployment test, and verified backup/restore. No live Render or n8n settings were changed during this repository audit.
 
 ## Gate A — controlled MVP / invited testers
 
