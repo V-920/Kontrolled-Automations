@@ -103,6 +103,8 @@ npm run format:check
 - [Invited tester quickstart](TESTER-QUICKSTART.md)
 - [Troubleshooting guide](TROUBLESHOOTING.md)
 - [Upgrade and rollback runbook](UPGRADE-ROLLBACK.md)
+- [Release notes draft](RELEASE-NOTES.md)
+- [Tester feedback workflow](TESTER-FEEDBACK.md)
 - [Bug report template](BUG-REPORT-TEMPLATE.md)
 
 ## Security review
