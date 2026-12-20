@@ -82,10 +82,27 @@ test("backend exposes health, allows read-only validation, and protects deployme
     assert.ok(invalidBody.errors.some(error => error.includes("Needs setup")));
     assert.ok(invalidBody.errors.some(error => error.includes("Missing")));
 
-    const protectedRoute = await fetch(`${baseUrl}/api/connections/test`, {
+    const rejectedTokenCheck = await fetch(`${baseUrl}/api/access/check`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: "incorrect-token" }),
+    });
+    assert.equal(rejectedTokenCheck.status, 401);
+    assert.deepEqual(await rejectedTokenCheck.json(), { valid: false });
+
+    const acceptedTokenCheck = await fetch(`${baseUrl}/api/access/check`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: accessToken }),
+    });
+    assert.equal(acceptedTokenCheck.status, 200);
+    assert.deepEqual(await acceptedTokenCheck.json(), { valid: true });
+
+    const protectedRoute = await fetch(`${baseUrl}/api/connections/test`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Kontrolled-Token": "incorrect-token" },
         body: JSON.stringify({ instanceUrl: "https://example.com", apiKey: "test-api-key-123456" }),
     });
     assert.equal(protectedRoute.status, 401);
+    assert.deepEqual(await protectedRoute.json(), { error: "Access token is missing or incorrect." });
 });
