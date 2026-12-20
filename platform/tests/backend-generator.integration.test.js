@@ -76,7 +76,7 @@ test("backend proxies automation and website generation to their separate config
             child.kill();
             await new Promise(resolve => child.once("exit", resolve));
         }
-        await new Promise(resolve => factory.close(error => error ? reject(error) : resolve()));
+        await new Promise((resolve, reject) => factory.close(error => error ? reject(error) : resolve()));
     });
 
     const baseUrl = `http://127.0.0.1:${backendPort}`;
