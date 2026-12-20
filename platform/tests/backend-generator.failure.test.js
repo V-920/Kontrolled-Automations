@@ -44,6 +44,11 @@ test("backend proxies automation and website generation to their separate config
             res.end(JSON.stringify({ message: "Factory temporarily unavailable" }));
             return;
         }
+        if (body.prompt.includes("oversized upstream response")) {
+            res.writeHead(200, { "Content-Type": "application/json" });
+            res.end(JSON.stringify({ html: "x".repeat(2_600_000) }));
+            return;
+        }
         res.writeHead(200, { "Content-Type": "application/json" });
         if (req.url === "/automation" && body.prompt.includes("invalid workflow")) {
             res.end(JSON.stringify({ workflow: { name: "Broken", nodes: "not-an-array", connections: {} } }));
@@ -151,7 +156,15 @@ test("backend proxies automation and website generation to their separate config
     assert.equal(upstreamFailure.status, 502);
     assert.match((await upstreamFailure.json()).error, /HTTP 503/i);
 
-    assert.deepEqual(received.map(item => item.path), ["/automation", "/website", "/automation", "/website", "/website", "/automation"]);
+    const oversizedUpstream = await fetch(`${baseUrl}/api/generate/website`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Kontrolled-Token": accessToken },
+        body: JSON.stringify({ prompt: "Simulate an oversized upstream response" }),
+    });
+    assert.equal(oversizedUpstream.status, 502);
+    assert.match((await oversizedUpstream.json()).error, /2.5 MB limit/i);
+
+    assert.deepEqual(received.map(item => item.path), ["/automation", "/website", "/automation", "/website", "/website", "/automation", "/website"]);
     assert.equal(received[0].body.prompt, "Build a contact form workflow");
     assert.equal(received[0].body.request_type, "automation");
     assert.equal(received[1].body.prompt, "Build a portfolio website");
