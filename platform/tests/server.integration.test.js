@@ -62,6 +62,10 @@ test("backend exposes health, allows read-only validation, and protects deployme
         service: "kontrolled-backend",
         version: "0.1.0",
     });
+    assert.equal(health.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(health.headers.get("x-frame-options"), "DENY");
+    assert.equal(health.headers.get("referrer-policy"), "no-referrer");
+    assert.equal(health.headers.get("cross-origin-resource-policy"), "same-origin");
 
     const accepted = await fetch(`${baseUrl}/api/workflows/validate`, {
         method: "POST",
@@ -146,6 +150,8 @@ test("backend rejects malformed JSON, blocks static traversal, and serves HEAD w
     const page = await fetch(`${baseUrl}/docs/local-setup.html`);
     assert.equal(page.status, 200);
     assert.match(page.headers.get("content-type"), /text\/html/i);
+    assert.equal(page.headers.get("x-frame-options"), "DENY");
+    assert.equal(page.headers.get("permissions-policy"), "camera=(), microphone=(), geolocation=()");
     assert.match(await page.text(), /local setup/i);
 
     const head = await fetch(`${baseUrl}/index.html`, { method: "HEAD" });
