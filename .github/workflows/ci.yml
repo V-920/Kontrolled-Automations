@@ -11,8 +11,12 @@ permissions:
 
 jobs:
   test:
-    name: Test platform
+    name: Test platform (Node.js ${{ matrix.node-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ["20", "26"]
     defaults:
       run:
         working-directory: platform
@@ -23,7 +27,8 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          # Test the documented minimum and the current Render runtime major.
+          node-version: ${{ matrix.node-version }}
 
       - name: Install dependencies
         run: npm ci
