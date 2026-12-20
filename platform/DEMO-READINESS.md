@@ -50,7 +50,9 @@ This checklist is for a controlled demo/beta using the current development MVP. 
 - [ ] A reserved or private IP address is rejected as a remote n8n destination.
 - [ ] A non-loopback Companion address is rejected before the pairing token is sent.
 - [ ] Imported workflow JSON can be validated, explicitly reviewed, and deployed.
-- [ ] Editing a workflow after review clears the review confirmation.\n- [ ] Host-command, host-file-access and custom-code nodes display advisory warnings; manually inspect their parameters and code.\n- [ ] Export a workflow-library backup and restore it into a separate test library; confirm existing entries are not overwritten and restored entries are not marked deployed.
+- [ ] Editing a workflow after review clears the review confirmation.
+- [ ] Host-command, host-file-access and custom-code nodes display advisory warnings; manually inspect their parameters and code.
+- [ ] Export a workflow-library backup and restore it into a separate test library; confirm existing entries are not overwritten and restored entries are not marked deployed.
 
 ### Failure-path checks
 - [ ] Wrong backend token produces a clear access error.

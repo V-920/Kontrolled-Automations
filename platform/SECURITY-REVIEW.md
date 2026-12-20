@@ -1,4 +1,4 @@
-# Kontrolled security review — 17 December 2026
+# Kontrolled security review — 20 December 2026
 
 This is an engineering review of the current development MVP, not a penetration test, certification, or approval for public multi-customer use.
 
@@ -37,6 +37,16 @@ This is an engineering review of the current development MVP, not a penetration 
 - The website generator is a separate integration and is not supplied by the AI Workflow Factory.
 - No independent penetration test or formal security assessment has been performed.
 - Commercial launch requires review of n8n licensing/OEM terms, privacy obligations, and applicable legal requirements.
+
+## Deployment configuration review — 20 December 2026
+
+The connected Render account was inspected separately from this code review:
+
+- The hosted n8n service's inbound network policy currently permits traffic from `0.0.0.0/0`. This confirms broad network reachability at the service layer; it does **not** establish whether the n8n editor is unauthenticated. Verify owner setup, strong n8n authentication, and webhook access before inviting testers.
+- The hosted n8n container uses the mutable `n8nio/n8n:latest` image reference. A tested version should be pinned with a documented backup and rollback procedure.
+- No live network policy, n8n image, environment variable, or persistent data was changed during this review.
+
+These are owner-operated deployment tasks. Do not apply an IP restriction or image upgrade without validating legitimate webhook and owner access paths and confirming a restorable backup.
 
 ## Safe demo rules
 
