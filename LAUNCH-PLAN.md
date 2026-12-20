@@ -29,6 +29,18 @@ The repository-side audit confirmed the following:
 
 The following remain owner-side release blockers: real local Windows setup, real Companion pairing, Automation Factory and Website Factory execution, Gemini credentials, a dedicated n8n deployment test, and verified backup/restore. No live Render or n8n settings were changed during this repository audit.
 
+## Independent repository work completed — 20 December 2026
+
+- [x] Merged PR #32: Node.js 20/26 CI matrix, setup/checklist corrections, backend token tests, and mocked Automation/Website Factory integration coverage.
+- [x] Added mocked failure-path tests for invalid generated workflow output, missing/oversized website HTML, upstream HTTP failures, and oversized upstream webhook responses.
+- [x] Added backend API/static security headers and a 2.5 MB cap for generator webhook responses.
+- [x] Added regression coverage for malformed JSON, static path traversal, HEAD responses, and security headers.
+- [x] Added invited-tester quickstart, troubleshooting guide, tester feedback workflow, controlled-MVP release runbook, upgrade/rollback runbook, and draft release notes.
+- [x] Linked release and tester documentation from the root and platform READMEs.
+- [x] Recorded code-review limitations and the remaining rate-limiting/credential-storage gaps in the security review.
+
+These are repository-side completions. They do not complete the owner-side real-device, real-n8n, backup/restore, hosted n8n network, or image-version checks below.
+
 ## Gate A — controlled MVP / invited testers
 
 All items below should be checked before inviting external testers.
