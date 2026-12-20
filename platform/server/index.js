@@ -83,8 +83,9 @@ function readBody(req, max = 1500000) {
             if (settled) return;
             try {
                 const body = Buffer.concat(chunks).toString("utf8");
+                const parsed = body ? JSON.parse(body) : {};
                 settled = true;
-                resolve(body ? JSON.parse(body) : {});
+                resolve(parsed);
             } catch {
                 fail(new RequestBodyError("Request body must be valid JSON."));
             }
