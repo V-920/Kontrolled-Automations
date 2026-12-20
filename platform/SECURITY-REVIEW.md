@@ -83,3 +83,15 @@ The response-size limit and headers reduce specific risks but do not make the cu
 - Test local pairing, generation, validation, and deployment with the Companion.
 - Verify invalid workflows remain blocked and imported JSON can be reviewed and deployed.
 - Revisit this document whenever authentication, connection storage, or network access changes.
+
+## Client IP trust review — 20 December 2026
+
+Rate limiting for public read-only endpoints remains deferred until the client identity source is demonstrably trustworthy.
+
+- Render's current [DDoS guidance](https://render.com/articles/how-render-handles-ddos-attacks) says inbound traffic to Render web services passes through Cloudflare and Render load balancers, and recommends reading `X-Forwarded-For` rather than the socket peer address.
+- Cloudflare's current [HTTP header guidance](https://developers.cloudflare.com/fundamentals/reference/http-headers/) explains that `X-Forwarded-For` can contain caller-supplied proxy entries. It recommends `CF-Connecting-IP` for a single client-IP value, but explicitly requires an authenticated Cloudflare-to-origin connection before visitor-IP headers are used for security decisions.
+- The inspected Render service configuration does not expose an application-level origin-authentication mechanism or a complete sanitization contract for the forwarded-header chain. The fact that the service is behind Render's edge is not enough evidence to invent a trust rule in application code.
+
+Do not trust the leftmost `X-Forwarded-For` entry, an arbitrary caller-provided forwarding header, or the shared socket peer address as a unique client identity. Confirm the trusted header and origin-path guarantees with Render for this service, or put the backend behind an origin-authenticated proxy whose trust boundary is explicitly controlled.
+
+The current Render backend runs one instance, so an in-memory limiter could provide only a process-local MVP mitigation after identity trust is confirmed. It would not share counters across instances and must be replaced or backed by a shared store before scaling out. Never key limits or logs on raw access tokens, API keys, or other secrets.
