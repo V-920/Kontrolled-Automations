@@ -99,9 +99,11 @@
             throw new Error('Enter a valid local Companion address.');
         }
         if (url.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) ||
-            url.username || url.password || url.search || url.hash || url.pathname !== '/') {
-            throw new Error('The Companion address must use HTTP on this computer (127.0.0.1, localhost or [::1]).');
+            url.username || url.password || url.search || url.hash || url.pathname !== '/' ||
+            (url.port && url.port !== '4317')) {
+            throw new Error('The Companion address must use HTTP on this computer at port 4317.');
         }
+        if (!url.port) url.port = '4317';
         return url.origin;
     }
     function parseWorkflow(value) { if (typeof value === 'string')

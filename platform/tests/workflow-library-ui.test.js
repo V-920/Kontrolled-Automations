@@ -36,3 +36,12 @@ test("Automation Builder status helper is hoisted before saved workflow restorat
   assert.match(js, /function setStatus\(id, message, type = ''\)/);
   assert.doesNotMatch(js, /const setStatus =/);
 });
+
+test("All browser tools default a portless loopback Companion URL to port 4317", async () => {
+  const files = ["automation.js", "website-builder.js", "workflow-library.js"];
+  for (const file of files) {
+    const js = await readFile(join(root, file), "utf8");
+    assert.match(js, /(?:url|u)\.port\s*=\s*["']4317["']/);
+    assert.match(js, /port\s*!==?\s*["']4317["']/);
+  }
+});

@@ -85,7 +85,7 @@ test("Companion proxies generation only for paired, allowed-origin requests", as
         headers: { Origin: origin, "Content-Type": "application/json", "X-Companion-Token": "test-companion-token" },
         body: "x".repeat(1_500_001),
     });
-    assert.equal(oversized.status, 400);
+    assert.equal(oversized.status, 413);
     assert.match((await oversized.json()).error, /too large/i);
 
     const response = await fetch(`${base}/generate`, {
@@ -249,4 +249,47 @@ test("Companion imports supported workflow-library backups only for paired, allo
     assert.equal(result.workflows[0].name, "Restored flow");
     const listed = await fetch(base + "/workflows", { headers });
     assert.equal((await listed.json()).workflows.length, 1);
+});
+
+test("Companion returns HTTP 413 for oversized request bodies and 400 for malformed JSON", async t => {
+    const companionPort = await new Promise(resolve => {
+        const probe = createServer();
+        probe.listen(0, "127.0.0.1", () => {
+            const port = probe.address().port;
+            probe.close(() => resolve(port));
+        });
+    });
+    const origin = "https://kontrolled.example";
+    const child = spawn(process.execPath, ["companion/index.js"], {
+        cwd: fileURLToPath(new URL("..", import.meta.url)),
+        env: {
+            ...process.env,
+            COMPANION_PORT: String(companionPort),
+            COMPANION_TOKEN: "test-companion-token",
+            KONTROLLED_APP_ORIGINS: origin,
+            LOCAL_N8N_API_KEY: "",
+        },
+        stdio: "ignore",
+    });
+    t.after(() => child.kill());
+
+    const base = "http://127.0.0.1:" + companionPort;
+    await waitForHealth(base, child);
+    const headers = { Origin: origin, "Content-Type": "application/json", "X-Companion-Token": "test-companion-token" };
+
+    const oversized = await fetch(base + "/workflows", {
+        method: "POST",
+        headers,
+        body: "x".repeat(1_500_001),
+    });
+    assert.equal(oversized.status, 413);
+    assert.match((await oversized.json()).error, /too large/i);
+
+    const malformed = await fetch(base + "/workflows", {
+        method: "POST",
+        headers,
+        body: "{invalid",
+    });
+    assert.equal(malformed.status, 400);
+    assert.match((await malformed.json()).error, /invalid json/i);
 });
