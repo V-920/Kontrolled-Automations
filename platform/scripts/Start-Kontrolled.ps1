@@ -1,39 +1,90 @@
 # Kontrolled Windows one-click startup
-# Requires Docker Desktop, Node.js/npm and a configured platform/.env.
+# Starts local services in the background and opens the hosted builder.
+# Docker Desktop and Node.js must already be installed; platform/.env must be configured.
+
 $ErrorActionPreference = "Stop"
 $Platform = Split-Path -Parent $PSScriptRoot
-$RepoRoot = Split-Path -Parent $Platform
 $ComposeFile = Join-Path $Platform "docker-compose.yml"
-function Wait-ForHttp([string]$Url,[int]$TimeoutSeconds=120) {
-  $deadline=(Get-Date).AddSeconds($TimeoutSeconds)
-  do { try { Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 3 | Out-Null; return } catch { Start-Sleep -Seconds 2 } } while ((Get-Date)-lt $deadline)
-  throw "Timed out waiting for $Url. Check service logs."
+$CompanionEntry = Join-Path $Platform "companion/index.js"
+$LogDirectory = Join-Path $env:LOCALAPPDATA "Kontrolled\logs"
+$LogPath = Join-Path $LogDirectory "launcher.log"
+$CompanionStdout = Join-Path $LogDirectory "companion.log"
+$CompanionStderr = Join-Path $LogDirectory "companion-error.log"
+$DashboardUrl = "https://kontrolled-backend.onrender.com/automation.html"
+
+New-Item -ItemType Directory -Path $LogDirectory -Force | Out-Null
+
+function Write-Log([string]$Message) {
+  $line = "[{0}] {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $Message
+  Add-Content -Path $LogPath -Value $line -Encoding UTF8
 }
-if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { throw "Docker CLI not found. Install Docker Desktop first." }
-if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw "Node.js is not installed or is missing from PATH. Install Node.js 20 or newer." }
-if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { throw "npm is not installed or is missing from PATH. Repair your Node.js installation." }
-$nodeVersion = [version](node -p "process.versions.node")
-if ($nodeVersion -lt [version]"20.11.0") { throw "Kontrolled requires Node.js 20.11.0 or newer. Current version: $nodeVersion" }
-if (-not (Test-Path $ComposeFile)) { throw "Docker Compose file not found: $ComposeFile" }
-docker info *> $null
-if ($LASTEXITCODE -ne 0) {
-  $exe=Join-Path $env:ProgramFiles "Docker\Docker\Docker Desktop.exe"
-  if (-not (Test-Path $exe)) { throw "Docker Desktop is installed but could not be located. Start it manually." }
-  Start-Process $exe
-  $ready=$false
-  for($i=0;$i -lt 60;$i++){Start-Sleep 2;docker info *> $null;if($LASTEXITCODE -eq 0){$ready=$true;break}}
-  if(-not $ready){throw "Docker did not become ready. Resolve the Docker Desktop startup issue."}
+
+function Wait-ForHttp([string]$Url, [int]$TimeoutSeconds = 120) {
+  $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
+  do {
+    try {
+      Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 3 | Out-Null
+      Write-Log "Ready: $Url"
+      return
+    } catch { Start-Sleep -Seconds 2 }
+  } while ((Get-Date) -lt $deadline)
+  throw "Timed out waiting for $Url. Check the Kontrolled launcher logs."
 }
-if(-not (Test-Path (Join-Path $Platform ".env"))){throw "platform/.env is missing. Copy .env.example to .env and configure its required secrets."}
-Write-Host "Checking local Companion dependencies..."
-Push-Location $Platform
-try { npm --version | Out-Null; if ($LASTEXITCODE -ne 0) { throw "npm check failed." } } finally { Pop-Location }
-Write-Host "Starting local n8n..."
-Push-Location $Platform
-try { docker compose -f $ComposeFile up -d;if($LASTEXITCODE -ne 0){throw "Docker Compose failed to start n8n."} } finally { Pop-Location }
-Wait-ForHttp "http://127.0.0.1:5678/healthz" 180
-$running=Get-CimInstance Win32_Process -Filter "name = 'node.exe'" | Where-Object { $_.CommandLine -match 'companion[/\\]index.js' }
-if(-not $running){Write-Host "Starting Companion...";Start-Process -FilePath "cmd.exe" -ArgumentList "/c","cd /d `"$Platform`" && npm run companion" -WorkingDirectory $Platform -WindowStyle Minimized}
-Wait-ForHttp "http://127.0.0.1:4317/health" 45
-Start-Process "https://kontrolled-backend.onrender.com/automation.html"
-Write-Host "Kontrolled is ready. n8n: http://127.0.0.1:5678"
+
+try {
+  Write-Log "Starting Kontrolled."
+  if (-not (Test-Path $ComposeFile)) { throw "Kontrolled project files were not found. Reinstall the desktop shortcut from your project folder." }
+  if (-not (Test-Path (Join-Path $Platform ".env"))) { throw "First-time setup is incomplete: platform/.env is missing. Follow the local setup guide, then try again." }
+  if (-not (Test-Path $CompanionEntry)) { throw "The local Companion files are missing. Update or re-clone the Kontrolled project." }
+
+  $dockerCommand = Get-Command docker -ErrorAction SilentlyContinue
+  if (-not $dockerCommand) { throw "Docker Desktop is not installed or Docker is missing from PATH. Install Docker Desktop once, then try again." }
+  $nodeCommand = Get-Command node -ErrorAction SilentlyContinue
+  if (-not $nodeCommand) { throw "Node.js is not installed or missing from PATH. Install Node.js 20.11 or newer once, then try again." }
+  $nodeVersion = [version](node -p "process.versions.node")
+  if ($nodeVersion -lt [version]"20.11.0") { throw "Kontrolled requires Node.js 20.11.0 or newer. Current version: $nodeVersion" }
+
+  docker info *> $null
+  if ($LASTEXITCODE -ne 0) {
+    $dockerDesktop = Join-Path $env:ProgramFiles "Docker\Docker\Docker Desktop.exe"
+    if (-not (Test-Path $dockerDesktop)) { throw "Docker Desktop is installed but could not be located. Start Docker Desktop manually and retry." }
+    Write-Log "Starting Docker Desktop minimized."
+    Start-Process -FilePath $dockerDesktop -WindowStyle Minimized
+    $dockerReady = $false
+    for ($attempt = 0; $attempt -lt 60; $attempt++) {
+      Start-Sleep -Seconds 2
+      docker info *> $null
+      if ($LASTEXITCODE -eq 0) { $dockerReady = $true; break }
+    }
+    if (-not $dockerReady) { throw "Docker Desktop did not become ready within two minutes. Open Docker Desktop, resolve its startup message, and retry." }
+  } else { Write-Log "Docker engine is already running." }
+
+  Write-Log "Starting n8n in the background."
+  Push-Location $Platform
+  try {
+    docker compose -f $ComposeFile up -d
+    if ($LASTEXITCODE -ne 0) { throw "Docker Compose could not start n8n. Check Docker Desktop and the launcher log." }
+  } finally { Pop-Location }
+  Wait-ForHttp "http://127.0.0.1:5678/healthz" 180
+
+  $runningCompanion = Get-CimInstance Win32_Process -Filter "name = 'node.exe'" | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($CompanionEntry) } | Select-Object -First 1
+  if (-not $runningCompanion) {
+    Write-Log "Starting the local Companion hidden in the background."
+    Start-Process -FilePath $nodeCommand.Source -ArgumentList ('"{0}"' -f $CompanionEntry) -WorkingDirectory $Platform -WindowStyle Hidden -RedirectStandardOutput $CompanionStdout -RedirectStandardError $CompanionStderr | Out-Null
+  } else { Write-Log "A Companion process is already running." }
+
+  Wait-ForHttp "http://127.0.0.1:4317/health" 45
+  Write-Log "Kontrolled services are ready. Opening the Automation Builder."
+  Start-Process $DashboardUrl
+  Write-Log "Kontrolled startup completed."
+}
+catch {
+  $message = $_.Exception.Message
+  try { Write-Log ("ERROR: " + $message) } catch { }
+  $details = $message + [Environment]::NewLine + [Environment]::NewLine + "Log file: " + $LogPath
+  try {
+    Add-Type -AssemblyName System.Windows.Forms
+    [System.Windows.Forms.MessageBox]::Show($details, "Kontrolled could not start", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Error) | Out-Null
+  } catch { }
+  exit 1
+}

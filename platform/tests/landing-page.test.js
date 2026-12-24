@@ -60,3 +60,19 @@ test("release countdown targets April 1, 2027", () => {
   assert.match(html, /Countdown to April 1, 2027/);
   assert.match(js, /new Date\(2027, 3, 1, 0, 0, 0, 0\)/);
 });
+
+
+test("Windows one-click launcher runs services in the background and records diagnostics", () => {
+  const scripts = resolve(root, "platform", "scripts");
+  const launcher = readFileSync(resolve(scripts, "Start-Kontrolled.ps1"), "utf8");
+  const installer = readFileSync(resolve(scripts, "Install-Kontrolled-Shortcut.ps1"), "utf8");
+  assert.match(installer, /-WindowStyle Hidden/);
+  assert.match(launcher, /docker compose -f \$ComposeFile up -d/);
+  assert.match(launcher, /-WindowStyle Hidden/);
+  assert.match(launcher, /companion-error\.log/);
+  assert.match(launcher, /launcher\.log/);
+  assert.match(launcher, /127\.0\.0\.1:5678\/healthz/);
+  assert.match(launcher, /127\.0\.0\.1:4317\/health/);
+  assert.match(launcher, /Start-Process \$DashboardUrl/);
+  assert.doesNotMatch(launcher, /cmd\.exe/);
+});

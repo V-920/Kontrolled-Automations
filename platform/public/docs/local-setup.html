@@ -129,7 +129,7 @@
     <p>After configuring <code>platform/.env</code>, open PowerShell in the repository root and run:</p>
     <pre><code>Set-ExecutionPolicy -Scope Process Bypass
 .\platform\scripts\Install-Kontrolled-Shortcut.ps1</code></pre>
-    <p>This creates a desktop shortcut. The shortcut starts Docker Desktop if needed, starts n8n, waits for its health endpoint, starts the local Companion, and opens the Automation Builder. It requires Docker, Node.js 20.11+, npm and a configured environment file; it does not install prerequisites or create credentials.</p>
+    <p>This creates a desktop shortcut. Opening it hides the launcher window, starts Docker Desktop minimized if needed, starts n8n in the background, launches the local Companion as a hidden process, waits for both services, and opens the Automation Builder. Startup logs are saved under <code>%LOCALAPPDATA%\Kontrolled\logs</code>; if startup fails, a Windows dialog explains the issue and points to the log. Docker Desktop and Node.js 20.11+ must already be installed, and <code>platform/.env</code> must be configured. The launcher does not silently install Windows prerequisites or create third-party credentials.</p>
     <h2>
      4. Start Kontrolled
     </h2>
