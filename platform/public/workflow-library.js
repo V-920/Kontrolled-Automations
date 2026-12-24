@@ -1,7 +1,7 @@
 (() => {
  const $=id=>document.getElementById(id);let connected=false,records=[];
  const status=(m,t="")=>{$("status").textContent=m;$("status").className="library-status "+t};
- function base(){let u;try{u=new URL($("companionUrl").value.trim())}catch{throw Error("Enter a valid Companion URL.")}if(u.protocol!=="http:"||!["127.0.0.1","localhost","[::1]"].includes(u.hostname)||u.username||u.password||u.pathname!=="/"||u.search||u.hash)throw Error("Companion must be on this computer over HTTP.");return u.origin}
+ function base(){let u;try{u=new URL($("companionUrl").value.trim())}catch{throw Error("Enter a valid Companion URL.")}if(u.protocol!=="http:"||!["127.0.0.1","localhost","[::1]"].includes(u.hostname)||u.username||u.password||u.pathname!=="/"||u.search||u.hash||(u.port&&u.port!=="4317"))throw Error("Companion must be on this computer over HTTP at port 4317.");if(!u.port)u.port="4317";return u.origin}
  function headers(){const token=$("companionToken").value.trim();if(!token)throw Error("Enter your Companion pairing token.");return {"Content-Type":"application/json","X-Companion-Token":token}}
  async function request(path,options={}){const r=await fetch(base()+path,{...options,headers:{...headers(),...(options.headers||{})}});const d=await r.json().catch(()=>({error:"Companion returned invalid JSON."}));if(!r.ok)throw Error(d.error||"Request failed ("+r.status+").");return d}
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
