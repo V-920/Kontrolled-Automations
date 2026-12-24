@@ -29,6 +29,7 @@
             (url.port && url.port !== "4317")) {
             throw new Error("The Companion must use HTTP on this computer at port 4317.");
         }
+        if (!url.port) url.port = "4317";
         return url.origin;
     }
 
