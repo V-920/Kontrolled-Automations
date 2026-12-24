@@ -126,10 +126,10 @@
     <h2>
      Windows one-click startup
     </h2>
-    <p>After configuring <code>platform/.env</code>, open PowerShell in the repository root and run:</p>
+    <p>Open PowerShell in the repository root and run the installer command below. On first launch, Kontrolled automatically creates <code>platform/.env</code> with unique local access tokens and an n8n encryption key. It never overwrites an existing <code>.env</code>.</p>
     <pre><code>Set-ExecutionPolicy -Scope Process Bypass
 .\platform\scripts\Install-Kontrolled-Shortcut.ps1</code></pre>
-    <p>This creates a desktop shortcut. Opening it hides the launcher window, starts Docker Desktop minimized if needed, starts n8n in the background, launches the local Companion as a hidden process, waits for both services, and opens the Automation Builder. Startup logs are saved under <code>%LOCALAPPDATA%\Kontrolled\logs</code>; if startup fails, a Windows dialog explains the issue and points to the log. Docker Desktop and Node.js 20.11+ must already be installed, and <code>platform/.env</code> must be configured. The launcher does not silently install Windows prerequisites or create third-party credentials.</p>
+    <p>This creates a desktop shortcut. Opening it hides the launcher window, starts Docker Desktop minimized if needed, starts n8n in the background, launches the local Companion as a hidden process, waits for both services, and opens the Automation Builder. Startup logs are saved under <code>%LOCALAPPDATA%\Kontrolled\logs</code>; if startup fails, a Windows dialog explains the issue and points to the log. Docker Desktop and Node.js 20.11+ must already be installed. First-run setup generates local secrets automatically; you still need to complete n8n owner setup, add your n8n API key, import/activate the factory workflows, and configure their webhook URLs. The launcher does not install Windows prerequisites or create third-party credentials.</p>
     <h2>
      4. Start Kontrolled
     </h2>
