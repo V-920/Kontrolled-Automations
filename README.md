@@ -149,7 +149,7 @@ Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
 .\platform\scripts\Install-Kontrolled-Shortcut.ps1
 ```
 
-The installer places **Kontrolled** on your Desktop. Opening it runs `Start-Kontrolled.ps1`, which checks Docker and Node.js, starts Docker Desktop if needed, starts local n8n, waits for its health endpoint, starts the Companion if it is not already running, and opens the hosted Automation Builder. The installer also creates a Windows `.ico` from the repository's `kontrolled-k-mark.png` (the same K mark used on the website) and assigns it to the shortcut. Docker Desktop and Node.js must already be installed; the shortcut does not install or configure them. If startup fails, read the PowerShell error and check Docker Desktop before retrying.
+The installer places **Kontrolled** on your Desktop. Opening it runs `Start-Kontrolled.ps1` with its PowerShell window hidden. It checks Docker and Node.js, starts Docker Desktop minimized if needed, starts local n8n, launches the Companion as a hidden background process, waits for both services, and opens the hosted Automation Builder. Startup logs are saved under `%LOCALAPPDATA%\\Kontrolled\\logs`; failures show a Windows dialog with the log location. The installer also creates a Windows `.ico` from the repository's `kontrolled-k-mark.png` (the same K mark used on the website) and assigns it to the shortcut. Docker Desktop and Node.js must already be installed; the shortcut does not install or configure them. If startup fails, read the PowerShell error and check Docker Desktop before retrying.
 
 ## Interactive landing-page demo
 
