@@ -63,7 +63,7 @@ test("release countdown targets April 1, 2027", () => {
 
 
 test("Windows one-click launcher runs services in the background and records diagnostics", () => {
-  const scripts = resolve(root, "scripts");
+  const scripts = resolve(root, "platform", "scripts");
   const launcher = readFileSync(resolve(scripts, "Start-Kontrolled.ps1"), "utf8");
   const installer = readFileSync(resolve(scripts, "Install-Kontrolled-Shortcut.ps1"), "utf8");
   assert.match(installer, /-WindowStyle Hidden/);
