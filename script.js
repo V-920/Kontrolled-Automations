@@ -4,7 +4,7 @@
 
   const countdown = document.getElementById("releaseCountdown");
   if (countdown) {
-    const releaseAt = new Date(2027, 0, 1, 0, 0, 0, 0);
+    const releaseAt = new Date(2027, 3, 1, 0, 0, 0, 0);
     const fields = {
       days: document.getElementById("countdownDays"),
       hours: document.getElementById("countdownHours"),
