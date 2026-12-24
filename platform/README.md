@@ -124,7 +124,7 @@ npm test
 
 The local Companion owns a local-first workflow library at `platform/data/workflows` (override with `KONTROLLED_WORKFLOW_DIR`). The data directory is ignored by Git because it contains user-created workflow definitions. Use the Workflow Library page to export a private JSON backup and import a supported version 1 backup to restore workflows on another computer. Imports create new local entries and never overwrite existing workflows or restore deployed-state markers. Save generated workflows from the Automation Builder, browse them at `/workflow-library.html`, edit them back in the builder, and deploy saved copies to local n8n. Library routes require the Companion pairing token and are served by the loopback-bound Companion. Records are stored as local JSON with restrictive file permissions and atomic writes. App credentials remain inside n8n. Deployments remain inactive.
 
-On Windows, after installing Docker Desktop and Node.js 20.11+, cloning the repository, and configuring `platform/.env`, open PowerShell in the repository root and run:
+On Windows, after installing Docker Desktop and Node.js 20.11+ and cloning the repository, open PowerShell in the repository root and run. The launcher creates `platform/.env` automatically on first use with unique local tokens and an n8n encryption key, and never overwrites an existing file:
 
 ```powershell
 Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
