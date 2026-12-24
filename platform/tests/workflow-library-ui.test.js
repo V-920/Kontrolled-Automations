@@ -41,7 +41,7 @@ test("All browser tools default a portless loopback Companion URL to port 4317",
   const files = ["automation.js", "website-builder.js", "workflow-library.js"];
   for (const file of files) {
     const js = await readFile(join(root, file), "utf8");
-    assert.match(js, /url\.port\s*=\s*["']4317["']/);
+    assert.match(js, /(?:url|u)\.port\s*=\s*["']4317["']/);
     assert.match(js, /port\s*!==?\s*["']4317["']/);
   }
 });
