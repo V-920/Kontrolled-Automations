@@ -31,30 +31,45 @@ const ALLOWED_ORIGINS = new Set([...DEFAULT_ORIGINS, ...CONFIGURED_ORIGINS]);
 function reply(res, status, data) { res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": res.allowedOrigin || "null", "Vary": "Origin", "Access-Control-Allow-Headers": "Content-Type, X-Companion-Token", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "X-Content-Type-Options": "nosniff" }); res.end(JSON.stringify(data)); }
 function same(a, b) { if (!a || !b)
     return false; const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); }
-function body(req) {
+class RequestBodyError extends Error {
+    constructor(message, statusCode) {
+        super(message);
+        this.name = "RequestBodyError";
+        this.statusCode = statusCode;
+    }
+}
+function body(req, maxBytes = 1_500_000) {
     return new Promise((resolve, reject) => {
-        let raw = "";
+        const declaredLength = Number(req.headers["content-length"]);
+        if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+            reject(new RequestBodyError("Request body is too large.", 413));
+            return;
+        }
+
+        const chunks = [];
         let size = 0;
         let tooLarge = false;
 
         req.on("data", chunk => {
+            if (tooLarge) return;
             size += chunk.length;
-            if (size > 1_500_000) {
+            if (size > maxBytes) {
                 tooLarge = true;
-                raw = "";
+                chunks.length = 0;
                 return;
             }
-            if (!tooLarge) raw += chunk;
+            chunks.push(chunk);
         });
         req.on("end", () => {
             if (tooLarge) {
-                reject(new Error("Request too large."));
+                reject(new RequestBodyError("Request body is too large.", 413));
                 return;
             }
             try {
+                const raw = Buffer.concat(chunks).toString("utf8");
                 resolve(raw ? JSON.parse(raw) : {});
             } catch {
-                reject(new Error("Invalid JSON."));
+                reject(new RequestBodyError("Invalid JSON.", 400));
             }
         });
         req.on("error", reject);
@@ -144,7 +159,7 @@ const server = http.createServer(async (req, res) => {
     }
     catch (error) {
         const message = String(error.message || "Unexpected error").slice(0, 300);
-        const status = /8–6,000|must be valid|too large|invalid JSON|supported Kontrolled|at most 100|Backup workflow|valid n8n workflow/i.test(message) ? 400 : /not configured|Set .*GENERATOR_WEBHOOK/i.test(message) ? 503 : 502;
+        const status = error instanceof RequestBodyError ? error.statusCode : /8–6,000|must be valid|too large|invalid JSON|supported Kontrolled|at most 100|Backup workflow|valid n8n workflow/i.test(message) ? 400 : /not configured|Set .*GENERATOR_WEBHOOK/i.test(message) ? 503 : 502;
         return reply(res, status, { error: message });
     }
 });
