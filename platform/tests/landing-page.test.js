@@ -53,3 +53,10 @@ test("stylesheet braces are balanced", () => {
   }
   assert.equal(depth, 0, "Unclosed CSS block");
 });
+
+
+test("release countdown targets April 1, 2027", () => {
+  assert.match(html, /Kontrolled releases <em>April 1, 2027\.<\/em>/);
+  assert.match(html, /Countdown to April 1, 2027/);
+  assert.match(js, /new Date\(2027, 3, 1, 0, 0, 0, 0\)/);
+});
