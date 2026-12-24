@@ -40,7 +40,6 @@ try {
     if (-not (Test-Path $Initializer)) { throw "First-run setup script is missing. Update or re-clone the Kontrolled project." }
     Write-Log "Creating first-run local configuration."
     & $Initializer
-    if ($LASTEXITCODE -ne 0) { throw "Could not create the local configuration. Check the launcher log." }
   }
   if (-not (Test-Path $EnvPath)) { throw "Local configuration was not created. Run the setup guide and retry." }
   if (-not (Test-Path $CompanionEntry)) { throw "The local Companion files are missing. Update or re-clone the Kontrolled project." }
