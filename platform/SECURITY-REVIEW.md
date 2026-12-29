@@ -95,3 +95,27 @@ Rate limiting for public read-only endpoints remains deferred until the client i
 Do not trust the leftmost `X-Forwarded-For` entry, an arbitrary caller-provided forwarding header, or the shared socket peer address as a unique client identity. Confirm the trusted header and origin-path guarantees with Render for this service, or put the backend behind an origin-authenticated proxy whose trust boundary is explicitly controlled.
 
 The current Render backend runs one instance, so an in-memory limiter could provide only a process-local MVP mitigation after identity trust is confirmed. It would not share counters across instances and must be replaced or backed by a shared store before scaling out. Never key limits or logs on raw access tokens, API keys, or other secrets.
+
+
+## Live Render re-check — 29 December 2026
+
+A read-only inspection of the hosted `kontrolled-n8n` service found an additional persistence risk:
+
+- Render's service configuration reports the n8n service is on the Free plan and uses the mutable image reference `docker.io/n8nio/n8n:latest`.
+- The directly configured environment-variable name list did not include `N8N_ENCRYPTION_KEY`. Render's listing omits variables inherited from linked environment groups, so this list alone is not conclusive.
+- The live n8n startup log is conclusive for that startup: `No encryption key found - Auto-generating and saving to: /home/node/.n8n/config`.
+- The service's directly configured inbound allowlist permits `0.0.0.0/0`.
+- The service is configured to use Postgres for its database.
+
+Render documents that Free web services have an ephemeral filesystem, lose local filesystem changes on redeploy, restart, or spin-down, and cannot attach persistent disks. Because n8n wrote its automatically generated encryption key to `/home/node/.n8n/config`, the current arrangement risks losing the key while retaining credential records in Postgres. If the key is lost, saved credentials may no longer be decryptable.
+
+**Do not restart, redeploy, change the image, or alter storage until the currently active encryption key and a recovery path have been confirmed.** Do not publish or send the key. Verify any linked Render environment groups, preserve the currently active key securely, and test backup restoration and credential decryption in an isolated instance before making infrastructure changes.
+
+Tracking issue: [#42 — Preserve hosted n8n encryption key before next restart](https://github.com/V-920/Kontrolled-Automations/issues/42).
+
+This finding is based on Render configuration metadata and the startup log. No key value, database contents, credentials, or production data were read or changed.
+
+References:
+- [Render Free instance limitations](https://render.com/docs/free)
+- [Render persistent disks](https://render.com/docs/disks)
+- [Render n8n deployment guide](https://render.com/docs/deploy-n8n)
