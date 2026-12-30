@@ -1,0 +1,4 @@
+# Extend Gitleaks' built-in rules. Historical one-off false positives belong
+# in .gitleaksignore, using the exact commit:path:rule:line fingerprint.
+[extend]
+useDefault = true

@@ -77,3 +77,27 @@ jobs:
             }
           }
           Write-Host "All PowerShell scripts parsed successfully."
+
+  gitleaks:
+    name: Scan full repository history for exposed secrets
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        run: >-
+          docker run --rm
+          -v "${{ github.workspace }}:/repo"
+          zricethezav/gitleaks@sha256:b5918eb91b8d2473cec722f066abb4352e4ffdc4ec9f4283ec143aba9ec9ebc4
+          detect
+          --source=/repo
+          --config=/repo/.gitleaks.toml
+          --gitleaks-ignore-path=/repo/.gitleaksignore
+          --verbose
+          --redact
+          --exit-code 1
