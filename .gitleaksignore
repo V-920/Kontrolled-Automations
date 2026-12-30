@@ -1,0 +1,3 @@
+# Deliberately fake API-key fixture in a historical authentication test.
+# Reviewed in PR #48; not a real credential.
+086e1ac2327fb886b900478e0a880fb1a2ea905a:platform/tests/server.integration.test.js:generic-api-key:88
