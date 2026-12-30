@@ -1,0 +1,11 @@
+# Gitleaks configuration.
+# This exact historical match is a deliberately fake API-key fixture in a test.
+# It is not a usable credential; keep the exception scoped to its exact fingerprint.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Known non-secret test fixture in historical test commit 086e1ac"
+fingerprints = [
+  "086e1ac2327fb886b900478e0a880fb1a2ea905a:platform/tests/server.integration.test.js:generic-api-key:88"
+]
