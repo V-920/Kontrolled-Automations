@@ -135,12 +135,17 @@ try {
   if ($needsDocker) { Write-Host "- Docker Desktop from docker.com (Desktop application not detected)" } else { Write-Host "- Docker Desktop at $dockerDesktopPath (already installed; no reinstall)" }
   Write-Host "- A Kontrolled desktop shortcut"
   Write-Host ""
-  Write-Host "Vendor installers are downloaded from official domains and checked for valid publisher signatures. Node.js is also checked against the vendor SHA-256 manifest."
-  Write-Host "Docker's first launch may require WSL 2 setup, Windows permission approval, and a restart."
-  $confirmation = Read-Host "Continue? Type YES to proceed"
-  if ($confirmation -cne "YES") {
-    Write-SetupLog "Setup cancelled by user."
-    exit 0
+  if ($needsNode -or $needsDocker) {
+    Write-Host "Vendor installers are downloaded from official domains and checked for valid publisher signatures. Node.js is also checked against the vendor SHA-256 manifest."
+    Write-Host "Docker's first launch may require WSL 2 setup, Windows permission approval, and a restart."
+    $confirmation = Read-Host "Install missing prerequisites? Type YES to proceed"
+    if ($confirmation -cne "YES") {
+      Write-SetupLog "Prerequisite installation cancelled by user."
+      exit 0
+    }
+  } else {
+    Write-SetupLog "Node.js and Docker Desktop are already installed. Skipping all prerequisite downloads and installations."
+    Write-Host "Node.js and Docker Desktop are already installed. No prerequisite installation is needed."
   }
 
   if ($needsNode) {
@@ -190,13 +195,18 @@ try {
     throw "Shortcut creation did not produce the expected file: $desktopShortcut"
   }
 
-  Write-SetupLog "Launching Docker Desktop. Complete any first-run setup prompts in its own window."
-  Start-Process -FilePath $dockerDesktopPath
   Write-SetupLog "Prerequisite and shortcut verification completed."
-  Write-SetupLog "Docker engine readiness is checked by the Kontrolled launcher when you open the shortcut."
+  Write-SetupLog "Starting Kontrolled services and opening the Automation Builder."
+  $launcher = Join-Path $PSScriptRoot "Start-Kontrolled.ps1"
+  if (-not (Test-Path -LiteralPath $launcher -PathType Leaf)) {
+    throw "Kontrolled launcher not found: $launcher"
+  }
+  & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $launcher
+  if ($LASTEXITCODE -ne 0) {
+    throw "Kontrolled could not start. Open the Kontrolled desktop shortcut after resolving the launcher error."
+  }
+  Write-SetupLog "Kontrolled startup completed."
   Write-SetupLog "Installer log: $LogPath"
-  Write-Host ""
-  Write-Host "If Windows asks for WSL setup or a restart, complete that first. Then open the Kontrolled desktop shortcut."
 }
 catch {
   try {
