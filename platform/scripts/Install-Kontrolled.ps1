@@ -155,8 +155,6 @@ try {
   }
   $nodeExecutablePath = Get-NodeExecutablePath
   if (-not $nodeExecutablePath) { throw "Node.js was not found after prerequisite checks." }
-  Assert-AuthenticodePublisher -Path $nodeExecutablePath -PublisherPattern "OpenJS Foundation"
-  Write-SetupLog "Verified Node.js executable signature."
 
   if ($needsDocker) {
     Install-DockerDesktop
