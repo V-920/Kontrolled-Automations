@@ -65,7 +65,7 @@ try {
   docker info *> $null
   if ($LASTEXITCODE -ne 0) {
     $dockerDesktopCandidates = @(
-      (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\Docker\Docker Desktop.exe"),
+      (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\Docker Desktop.exe"),
       (Join-Path $env:ProgramFiles "Docker\Docker\Docker Desktop.exe")
     )
     $dockerDesktop = $dockerDesktopCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
