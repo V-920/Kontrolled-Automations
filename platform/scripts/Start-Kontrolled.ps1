@@ -45,6 +45,17 @@ try {
   if (-not (Test-Path $CompanionEntry)) { throw "The local Companion files are missing. Update or re-clone the Kontrolled project." }
 
   $dockerCommand = Get-Command docker -ErrorAction SilentlyContinue
+  if (-not $dockerCommand) {
+    $dockerCliCandidates = @(
+      (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\resources\bin\docker.exe"),
+      (Join-Path $env:ProgramFiles "Docker\Docker\resources\bin\docker.exe")
+    )
+    $dockerCli = $dockerCliCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($dockerCli) {
+      $env:Path = (Split-Path -Parent $dockerCli) + ";" + $env:Path
+      $dockerCommand = Get-Command docker -ErrorAction SilentlyContinue
+    }
+  }
   if (-not $dockerCommand) { throw "Docker Desktop is not installed or Docker is missing from PATH. Install Docker Desktop once, then try again." }
   $nodeCommand = Get-Command node -ErrorAction SilentlyContinue
   if (-not $nodeCommand) { throw "Node.js is not installed or missing from PATH. Install Node.js 20.11 or newer once, then try again." }
