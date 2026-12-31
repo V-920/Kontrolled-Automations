@@ -12,7 +12,7 @@ test("Windows prerequisite installer uses official vendor download hosts", () =>
 test("Windows prerequisite installer verifies signatures and Node.js checksum", () => {
   assert.match(installer, /Get-AuthenticodeSignature/);
   assert.match(installer, /Get-FileHash[\s\S]*SHA256/);
-  assert.match(installer, /OpenJS Foundation\|Node/);
+  assert.match(installer, /PublisherPattern "OpenJS Foundation"/);
   assert.match(installer, /Docker, Inc/);
 });
 
