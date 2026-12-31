@@ -28,6 +28,8 @@ test("installer verifies Node.js, Docker CLI, and shortcut after installation", 
   assert.match(installer, /Node\.js installation completed but verification failed/);
   assert.match(installer, /dockerVersionOutput = & \$dockerCliPath --version/);
   assert.match(installer, /Verified Docker CLI/);
+  assert.match(installer, /PublisherPattern "Docker,\? Inc"/);
+  assert.match(installer, /Verified Node\.js executable signature/);
   assert.match(installer, /Test-Path -LiteralPath \$desktopShortcut -PathType Leaf/);
 });
 
