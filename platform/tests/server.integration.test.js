@@ -55,6 +55,13 @@ test("backend exposes health, allows read-only validation, and protects deployme
     const baseUrl = `http://127.0.0.1:${port}`;
     await waitForHealth(baseUrl, child);
 
+    const rootPage = await fetch(`${baseUrl}/`);
+    assert.equal(rootPage.status, 200);
+    assert.match(await rootPage.text(), /Automation Builder/);
+    const legacyIndex = await fetch(`${baseUrl}/index.html`);
+    assert.equal(legacyIndex.status, 200);
+    assert.match(await legacyIndex.text(), /Automation Builder/);
+
     const health = await fetch(`${baseUrl}/api/health`);
     assert.equal(health.status, 200);
     assert.deepEqual(await health.json(), {
@@ -162,7 +169,7 @@ test("backend rejects malformed JSON, blocks static traversal, and serves HEAD w
     assert.equal(page.headers.get("permissions-policy"), "camera=(), microphone=(), geolocation=()");
     assert.match(await page.text(), /local setup/i);
 
-    const head = await fetch(`${baseUrl}/index.html`, { method: "HEAD" });
+    const head = await fetch(`${baseUrl}/`, { method: "HEAD" });
     assert.equal(head.status, 200);
     assert.equal(await head.text(), "");
 });
