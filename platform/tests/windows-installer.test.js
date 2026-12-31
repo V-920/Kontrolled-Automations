@@ -71,8 +71,16 @@ test("setup launches Kontrolled directly after prerequisite checks", () => {
   assert.doesNotMatch(installer, /Launching Docker Desktop\. Complete any first-run setup prompts/);
 });
 
-test("repeat setup reuses local Kontrolled files without downloading the project archive", () => {
-  assert.match(bootstrap, /Existing Kontrolled installation detected/);
-  assert.match(bootstrap, /\$existingInstaller = Join-Path \$AppRoot/);
-  assert.match(bootstrap, /no project archive download needed/);
+test("every setup run checks GitHub for current Kontrolled app files", () => {
+  assert.match(bootstrap, /Existing Kontrolled installation detected\. Checking GitHub for the latest app files/);
+  assert.match(bootstrap, /https:\/\/github\.com\/\$Repository\/archive\/refs\/heads\/main\.zip/);
+  assert.match(bootstrap, /Kontrolled app files updated to the latest main branch/);
+});
+
+test("updater preserves local configuration and stops the old Companion before replacing files", () => {
+  assert.match(bootstrap, /Preserving the existing local \.env configuration/);
+  assert.match(bootstrap, /Stopping the existing local Companion before updating app files/);
+  assert.match(bootstrap, /Stop-Process -Id \$process\.ProcessId/);
+  assert.match(bootstrap, /Move-Item -LiteralPath \$AppRoot -Destination \$backupRoot/);
+  assert.match(bootstrap, /Restored the previous Kontrolled app files after the update failed/);
 });
