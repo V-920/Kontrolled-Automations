@@ -1,0 +1,89 @@
+name: Build Windows Setup
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "platform/scripts/Kontrolled-Setup.ps1"
+      - "platform/scripts/Install-Kontrolled.ps1"
+      - "platform/scripts/Install-Kontrolled-Shortcut.ps1"
+      - "platform/tests/windows-installer.test.js"
+      - "kontrolled-k-mark.png"
+      - ".github/workflows/windows-setup.yml"
+  push:
+    branches: [main]
+    paths:
+      - "platform/scripts/Kontrolled-Setup.ps1"
+      - "platform/scripts/Install-Kontrolled.ps1"
+      - "platform/scripts/Install-Kontrolled-Shortcut.ps1"
+      - "kontrolled-k-mark.png"
+      - ".github/workflows/windows-setup.yml"
+permissions:
+  contents: write
+jobs:
+  build-windows-setup:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Validate PowerShell syntax and installer tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Get-ChildItem "platform/scripts" -Filter "*.ps1" -Recurse | ForEach-Object {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) { throw ("PowerShell parse errors in " + $_.FullName + ": " + ($errors -join "; ")) }
+          }
+          node --test platform/tests/windows-installer.test.js
+      - name: Build branded Windows executable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Install-Module -Name ps2exe -Scope CurrentUser -Force -AllowClobber
+          Add-Type -AssemblyName System.Drawing
+          $source = [System.Drawing.Image]::FromFile((Join-Path $PWD "kontrolled-k-mark.png"))
+          $iconPath = Join-Path $env:RUNNER_TEMP "kontrolled-k-mark.ico"
+          $bitmap = [System.Drawing.Bitmap]::new(256, 256)
+          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+          $graphics.Clear([System.Drawing.Color]::Transparent)
+          $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+          $scale = [Math]::Min(256.0 / $source.Width, 256.0 / $source.Height)
+          $width = [Math]::Max(1, [int][Math]::Round($source.Width * $scale))
+          $height = [Math]::Max(1, [int][Math]::Round($source.Height * $scale))
+          $graphics.DrawImage($source, [int][Math]::Floor((256-$width)/2), [int][Math]::Floor((256-$height)/2), $width, $height)
+          $pngStream = [System.IO.MemoryStream]::new()
+          $bitmap.Save($pngStream, [System.Drawing.Imaging.ImageFormat]::Png)
+          $png = $pngStream.ToArray()
+          $writer = [System.IO.BinaryWriter]::new([System.IO.File]::Create($iconPath))
+          $writer.Write([UInt16]0); $writer.Write([UInt16]1); $writer.Write([UInt16]1)
+          $writer.Write([Byte]0); $writer.Write([Byte]0); $writer.Write([Byte]0); $writer.Write([Byte]0)
+          $writer.Write([UInt16]1); $writer.Write([UInt16]32); $writer.Write([UInt32]$png.Length); $writer.Write([UInt32]22); $writer.Write($png)
+          $writer.Dispose(); $pngStream.Dispose(); $graphics.Dispose(); $bitmap.Dispose(); $source.Dispose()
+          Invoke-PS2EXE -inputFile "platform/scripts/Kontrolled-Setup.ps1" -outputFile "Kontrolled-Setup.exe" -iconFile $iconPath -title "Kontrolled Setup" -description "Kontrolled Windows Setup" -company "Kontrolled" -product "Kontrolled Setup" -version "1.0.0.0" -noConsole:$false
+          if (-not (Test-Path "Kontrolled-Setup.exe")) { throw "The Windows setup executable was not created." }
+          $signature = Get-AuthenticodeSignature "Kontrolled-Setup.exe"
+          if ($signature.Status -ne "NotSigned") { throw "Unexpected signing state for unsigned bootstrap executable." }
+          Get-FileHash "Kontrolled-Setup.exe" -Algorithm SHA256 | Format-List
+      - name: Upload setup executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kontrolled-Setup-Windows-x64
+          path: Kontrolled-Setup.exe
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish stable public setup download
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view windows-setup *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload windows-setup Kontrolled-Setup.exe --clobber
+          } else {
+            gh release create windows-setup Kontrolled-Setup.exe --prerelease --title "Kontrolled Windows Setup" --notes "Unsigned Windows bootstrap for Kontrolled. Vendor prerequisite installers are downloaded from official sources and verified before execution. The Kontrolled bootstrap itself is not code-signed."
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Could not publish the Kontrolled Windows setup release asset." }
