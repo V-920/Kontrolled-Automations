@@ -17,12 +17,17 @@ function Refresh-ProcessPath {
   $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
   $env:Path = (@($machinePath, $userPath) -join ";")
 }
-function Get-NodeVersion {
+function Get-NodeExecutablePath {
   Refresh-ProcessPath
   $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
   if (-not $node) { return $null }
+  return $node.Source
+}
+function Get-NodeVersion {
+  $nodePath = Get-NodeExecutablePath
+  if (-not $nodePath) { return $null }
   try {
-    $raw = (& $node.Source -p "process.versions.node" 2>$null | Select-Object -First 1)
+    $raw = (& $nodePath -p "process.versions.node" 2>$null | Select-Object -First 1)
     if ($LASTEXITCODE -ne 0 -or -not $raw) { return $null }
     return [version]$raw
   } catch { return $null }
@@ -88,7 +93,7 @@ function Install-NodeLts {
   $expectedHash = ([regex]::Match($sumLine, "^[a-fA-F0-9]{64}")).Value.ToLowerInvariant()
   $actualHash = (Get-FileHash -LiteralPath $msiPath -Algorithm SHA256).Hash.ToLowerInvariant()
   if ($actualHash -ne $expectedHash) { throw "Node.js installer SHA-256 verification failed. The installer will not run." }
-  Assert-AuthenticodePublisher -Path $msiPath -PublisherPattern "OpenJS Foundation|Node\.js"
+  Assert-AuthenticodePublisher -Path $msiPath -PublisherPattern "OpenJS Foundation"
   Write-SetupLog "Installing official Node.js LTS $version. Windows may request permission."
   $arguments = '/i "{0}" /passive /norestart' -f $msiPath
   $process = Start-Process -FilePath "msiexec.exe" -Wait -PassThru -ArgumentList $arguments
@@ -137,6 +142,8 @@ try {
     if (-not $nodeVersion -or $nodeVersion -lt $MinimumNodeVersion) {
       throw "Node.js installation completed but verification failed. Detected version: $nodeVersion. Restart Windows if the installer requested it, then rerun setup."
     }
+    $nodeExecutablePath = Get-NodeExecutablePath
+    Assert-AuthenticodePublisher -Path $nodeExecutablePath -PublisherPattern "OpenJS Foundation"
     Write-SetupLog "Verified installed Node.js version: $nodeVersion"
   } else {
     Write-SetupLog "Compatible Node.js already installed; skipping."
@@ -154,10 +161,12 @@ try {
     Write-SetupLog "Docker Desktop application already detected; skipping."
   }
 
+  Assert-AuthenticodePublisher -Path $dockerDesktopPath -PublisherPattern "Docker Inc\\.?"
   $dockerCliPath = Get-DockerCliPath
   if (-not $dockerCliPath) {
     throw "Docker Desktop is present, but docker.exe was not found. Open Docker Desktop once or repair its installation, then rerun setup."
   }
+  Assert-AuthenticodePublisher -Path $dockerCliPath -PublisherPattern "Docker Inc\\.?"
   $dockerVersionOutput = & $dockerCliPath --version 2>&1
   if ($LASTEXITCODE -ne 0 -or -not $dockerVersionOutput) {
     throw "Docker Desktop is present, but its CLI verification failed. Open Docker Desktop or repair the installation, then rerun setup."
