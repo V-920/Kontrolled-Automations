@@ -161,12 +161,12 @@ try {
     Write-SetupLog "Docker Desktop application already detected; skipping."
   }
 
-  Assert-AuthenticodePublisher -Path $dockerDesktopPath -PublisherPattern "Docker Inc\\.?"
+  Assert-AuthenticodePublisher -Path $dockerDesktopPath -PublisherPattern "Docker,? Inc"
   $dockerCliPath = Get-DockerCliPath
   if (-not $dockerCliPath) {
     throw "Docker Desktop is present, but docker.exe was not found. Open Docker Desktop once or repair its installation, then rerun setup."
   }
-  Assert-AuthenticodePublisher -Path $dockerCliPath -PublisherPattern "Docker Inc\\.?"
+  Assert-AuthenticodePublisher -Path $dockerCliPath -PublisherPattern "Docker,? Inc"
   $dockerVersionOutput = & $dockerCliPath --version 2>&1
   if ($LASTEXITCODE -ne 0 -or -not $dockerVersionOutput) {
     throw "Docker Desktop is present, but its CLI verification failed. Open Docker Desktop or repair the installation, then rerun setup."
