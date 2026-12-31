@@ -58,3 +58,21 @@ test("single-file bootstrap preserves existing local environment configuration",
   assert.match(bootstrap, /Preserving the existing local \.env configuration/);
   assert.match(bootstrap, /Copy-Item -LiteralPath \$savedEnv/);
 });
+
+test("setup skips the confirmation and vendor installation when prerequisites are already present", () => {
+  assert.match(installer, /if \(\$needsNode -or \$needsDocker\)/);
+  assert.match(installer, /already installed\. Skipping all prerequisite downloads and installations/);
+  assert.match(installer, /Install missing prerequisites\? Type YES to proceed/);
+});
+
+test("setup launches Kontrolled directly after prerequisite checks", () => {
+  assert.match(installer, /Start-Kontrolled\.ps1/);
+  assert.match(installer, /Starting Kontrolled services and opening the Automation Builder/);
+  assert.doesNotMatch(installer, /Launching Docker Desktop\. Complete any first-run setup prompts/);
+});
+
+test("repeat setup reuses local Kontrolled files without downloading the project archive", () => {
+  assert.match(bootstrap, /Existing Kontrolled installation detected/);
+  assert.match(bootstrap, /\$existingInstaller = Join-Path \$AppRoot/);
+  assert.match(bootstrap, /no project archive download needed/);
+});
