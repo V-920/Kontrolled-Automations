@@ -21,8 +21,20 @@ try {
   if (-not [Environment]::Is64BitOperatingSystem) {
     throw "Kontrolled setup currently supports 64-bit Windows (x64) only."
   }
-  Write-BootstrapLog "Downloading the latest public Kontrolled setup files from GitHub."
   New-Item -ItemType Directory -Path $StageRoot -Force | Out-Null
+
+  # If Kontrolled is already installed, reuse its local files. The prerequisite
+  # checker will skip installed apps and the launcher will start the existing setup.
+  $existingInstaller = Join-Path $AppRoot "platform\scripts\Install-Kontrolled.ps1"
+  if (Test-Path -LiteralPath $existingInstaller -PathType Leaf) {
+    Write-BootstrapLog "Existing Kontrolled installation detected. Reusing local app files; no project archive download needed."
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $existingInstaller
+    if ($LASTEXITCODE -ne 0) { throw "Kontrolled could not start from the existing installation. Review $LogPath and installer.log." }
+    Write-BootstrapLog "Existing Kontrolled installation launched."
+    exit 0
+  }
+
+  Write-BootstrapLog "First run: downloading the public Kontrolled project files from GitHub."
   Invoke-WebRequest -Uri $ArchiveUrl -OutFile $ArchivePath -TimeoutSec 180 -UseBasicParsing
   Expand-Archive -LiteralPath $ArchivePath -DestinationPath $StageRoot -Force
   $ExtractedRoot = Get-ChildItem -LiteralPath $StageRoot -Directory |
