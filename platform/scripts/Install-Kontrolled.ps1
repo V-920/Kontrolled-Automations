@@ -1,13 +1,11 @@
 # Kontrolled Windows prerequisite installer.
-# Downloads vendor installers directly, verifies their publisher/signature, and creates
-# the existing Kontrolled desktop shortcut. It does not change existing project data.
+# Downloads vendor installers directly, verifies their publisher/signature, and validates
+# installed prerequisites before creating the Kontrolled desktop shortcut.
 $ErrorActionPreference = "Stop"
 $MinimumNodeVersion = [version]"20.11.0"
 $WorkDirectory = Join-Path $env:TEMP ("Kontrolled-Setup-" + [guid]::NewGuid().ToString("N"))
 $LogDirectory = Join-Path $env:LOCALAPPDATA "Kontrolled\logs"
 $LogPath = Join-Path $LogDirectory "installer.log"
-New-Item -ItemType Directory -Path $WorkDirectory -Force | Out-Null
-New-Item -ItemType Directory -Path $LogDirectory -Force | Out-Null
 
 function Write-SetupLog([string]$Message) {
   $line = "[{0}] {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $Message
@@ -21,13 +19,42 @@ function Refresh-ProcessPath {
 }
 function Get-NodeVersion {
   Refresh-ProcessPath
-  $node = Get-Command node -ErrorAction SilentlyContinue
+  $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
   if (-not $node) { return $null }
   try {
     $raw = (& $node.Source -p "process.versions.node" 2>$null | Select-Object -First 1)
-    if ($LASTEXITCODE -ne 0) { return $null }
+    if ($LASTEXITCODE -ne 0 -or -not $raw) { return $null }
     return [version]$raw
   } catch { return $null }
+}
+function Get-DockerDesktopPath {
+  $candidates = @(
+    (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\Docker Desktop.exe"),
+    (Join-Path $env:ProgramFiles "Docker\Docker\Docker Desktop.exe")
+  )
+  $uninstallKeys = @(
+    "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Docker Desktop",
+    "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Docker Desktop",
+    "HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Docker Desktop"
+  )
+  foreach ($key in $uninstallKeys) {
+    if (Test-Path $key) {
+      $entry = Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue
+      if ($entry.InstallLocation) {
+        $candidates += (Join-Path $entry.InstallLocation "Docker Desktop.exe")
+      }
+    }
+  }
+  return ($candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } | Select-Object -First 1)
+}
+function Get-DockerCliPath {
+  $command = Get-Command docker -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($command -and $command.Source) { return $command.Source }
+  $candidates = @(
+    (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\resources\bin\docker.exe"),
+    (Join-Path $env:ProgramFiles "Docker\Docker\resources\bin\docker.exe")
+  )
+  return ($candidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1)
 }
 function Assert-AuthenticodePublisher([string]$Path, [string]$PublisherPattern) {
   $signature = Get-AuthenticodeSignature -LiteralPath $Path
@@ -65,7 +92,7 @@ function Install-NodeLts {
   Write-SetupLog "Installing official Node.js LTS $version. Windows may request permission."
   $arguments = '/i "{0}" /passive /norestart' -f $msiPath
   $process = Start-Process -FilePath "msiexec.exe" -Wait -PassThru -ArgumentList $arguments
-  if ($process.ExitCode -notin @(0, 3010)) { throw "Node.js installer exited with code $($process.ExitCode). No Kontrolled files were changed." }
+  if ($process.ExitCode -notin @(0, 3010)) { throw "Node.js installer exited with code $($process.ExitCode)." }
   if ($process.ExitCode -eq 3010) { Write-SetupLog "Node.js installation requests a Windows restart before all changes take effect." }
   Refresh-ProcessPath
 }
@@ -75,54 +102,97 @@ function Install-DockerDesktop {
   Invoke-WebRequest -Uri $dockerUrl -OutFile $dockerPath -TimeoutSec 300
   Assert-AuthenticodePublisher -Path $dockerPath -PublisherPattern "Docker, Inc\.|Docker Inc"
   Write-SetupLog "Starting the official Docker Desktop per-user installer."
-  Write-SetupLog "Docker's installer may show its own prompts. Review them before accepting."
   $process = Start-Process -FilePath $dockerPath -Wait -PassThru -ArgumentList @("install", "--user")
   if ($process.ExitCode -notin @(0, 3010)) { throw "Docker Desktop installer exited with code $($process.ExitCode). Review its message and retry if needed." }
   if ($process.ExitCode -eq 3010) { Write-SetupLog "Docker Desktop installation requests a Windows restart." }
 }
 try {
+  New-Item -ItemType Directory -Path $WorkDirectory -Force | Out-Null
+  New-Item -ItemType Directory -Path $LogDirectory -Force | Out-Null
   Write-SetupLog "Kontrolled Windows setup started."
   if (-not [Environment]::Is64BitOperatingSystem) { throw "This installer currently supports 64-bit Windows (x64) only." }
+
   $nodeVersion = Get-NodeVersion
   $needsNode = (-not $nodeVersion) -or ($nodeVersion -lt $MinimumNodeVersion)
-  $dockerCommand = Get-Command docker -ErrorAction SilentlyContinue
-  $dockerDesktopPaths = @(
-    (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\Docker Desktop.exe"),
-    (Join-Path $env:ProgramFiles "Docker\Docker\Docker Desktop.exe")
-  )
-  $dockerInstalled = [bool]$dockerCommand -or [bool]($dockerDesktopPaths | Where-Object { Test-Path $_ } | Select-Object -First 1)
+  $dockerDesktopPath = Get-DockerDesktopPath
+  $needsDocker = -not [bool]$dockerDesktopPath
+
   Write-Host ""
   Write-Host "Kontrolled will check/install:"
   if ($needsNode) { Write-Host "- Node.js LTS from nodejs.org (current version: $nodeVersion)" } else { Write-Host "- Node.js $nodeVersion (already installed; no change)" }
-  if (-not $dockerInstalled) { Write-Host "- Docker Desktop from desktop.docker.com (not detected)" } else { Write-Host "- Docker Desktop (already detected; no reinstall)" }
+  if ($needsDocker) { Write-Host "- Docker Desktop from docker.com (Desktop application not detected)" } else { Write-Host "- Docker Desktop at $dockerDesktopPath (already installed; no reinstall)" }
   Write-Host "- A Kontrolled desktop shortcut"
   Write-Host ""
-  Write-Host "Installers are downloaded from official vendor domains and checked for valid publisher signatures. Node.js is also checked against the vendor SHA-256 manifest."
-  Write-Host "Docker's first launch may require WSL 2 setup, Windows permission approval, a restart, and acceptance of Docker's terms."
+  Write-Host "Vendor installers are downloaded from official domains and checked for valid publisher signatures. Node.js is also checked against the vendor SHA-256 manifest."
+  Write-Host "Docker's first launch may require WSL 2 setup, Windows permission approval, and a restart."
   $confirmation = Read-Host "Continue? Type YES to proceed"
-  if ($confirmation -cne "YES") { Write-SetupLog "Setup cancelled by user."; exit 0 }
-  if ($needsNode) { Install-NodeLts } else { Write-SetupLog "Compatible Node.js already installed; skipping." }
-  if (-not $dockerInstalled) { Install-DockerDesktop } else { Write-SetupLog "Docker Desktop already detected; skipping." }
-  $shortcutInstaller = Join-Path $PSScriptRoot "Install-Kontrolled-Shortcut.ps1"
-  if (-not (Test-Path $shortcutInstaller)) { throw "Shortcut installer not found. Keep this script inside platform\scripts in the extracted Kontrolled project." }
-  & $shortcutInstaller
-  $dockerExe = $dockerDesktopPaths | Where-Object { Test-Path $_ } | Select-Object -First 1
-  if (-not $dockerExe) { $dockerExe = Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\Docker Desktop.exe" }
-  if (Test-Path $dockerExe) {
-    Write-SetupLog "Launching Docker Desktop. Complete any first-run setup prompts in its own window."
-    Start-Process -FilePath $dockerExe
+  if ($confirmation -cne "YES") {
+    Write-SetupLog "Setup cancelled by user."
+    exit 0
   }
-  Write-SetupLog "Kontrolled setup finished. Open the desktop shortcut after Docker Desktop is ready."
+
+  if ($needsNode) {
+    Install-NodeLts
+    $nodeVersion = Get-NodeVersion
+    if (-not $nodeVersion -or $nodeVersion -lt $MinimumNodeVersion) {
+      throw "Node.js installation completed but verification failed. Detected version: $nodeVersion. Restart Windows if the installer requested it, then rerun setup."
+    }
+    Write-SetupLog "Verified installed Node.js version: $nodeVersion"
+  } else {
+    Write-SetupLog "Compatible Node.js already installed; skipping."
+  }
+
+  if ($needsDocker) {
+    Install-DockerDesktop
+    $dockerDesktopPath = Get-DockerDesktopPath
+    if (-not $dockerDesktopPath) {
+      Write-SetupLog "Docker Desktop is not yet visible at its expected install location."
+      Write-Host "Docker Desktop may need a Windows restart to finish installation. Restart Windows, then run Install-Kontrolled.cmd again."
+      exit 0
+    }
+  } else {
+    Write-SetupLog "Docker Desktop application already detected; skipping."
+  }
+
+  $dockerCliPath = Get-DockerCliPath
+  if (-not $dockerCliPath) {
+    throw "Docker Desktop is present, but docker.exe was not found. Open Docker Desktop once or repair its installation, then rerun setup."
+  }
+  $dockerVersionOutput = & $dockerCliPath --version 2>&1
+  if ($LASTEXITCODE -ne 0 -or -not $dockerVersionOutput) {
+    throw "Docker Desktop is present, but its CLI verification failed. Open Docker Desktop or repair the installation, then rerun setup."
+  }
+  Write-SetupLog ("Verified Docker CLI: " + ($dockerVersionOutput -join " "))
+
+  $shortcutInstaller = Join-Path $PSScriptRoot "Install-Kontrolled-Shortcut.ps1"
+  if (-not (Test-Path -LiteralPath $shortcutInstaller -PathType Leaf)) {
+    throw "Shortcut installer not found. Keep this script inside platform\scripts in the extracted Kontrolled project."
+  }
+  & $shortcutInstaller
+  $desktopShortcut = Join-Path ([Environment]::GetFolderPath("Desktop")) "Kontrolled.lnk"
+  if (-not (Test-Path -LiteralPath $desktopShortcut -PathType Leaf)) {
+    throw "Shortcut creation did not produce the expected file: $desktopShortcut"
+  }
+
+  Write-SetupLog "Launching Docker Desktop. Complete any first-run setup prompts in its own window."
+  Start-Process -FilePath $dockerDesktopPath
+  Write-SetupLog "Prerequisite and shortcut verification completed."
+  Write-SetupLog "Docker engine readiness is checked by the Kontrolled launcher when you open the shortcut."
   Write-SetupLog "Installer log: $LogPath"
   Write-Host ""
   Write-Host "If Windows asks for WSL setup or a restart, complete that first. Then open the Kontrolled desktop shortcut."
 }
 catch {
-  Write-SetupLog ("SETUP ERROR: " + $_.Exception.Message)
-  Write-Host "Setup stopped. No existing .env file or workflow data was overwritten." -ForegroundColor Yellow
+  try {
+    if (-not (Test-Path -LiteralPath $LogDirectory)) { New-Item -ItemType Directory -Path $LogDirectory -Force | Out-Null }
+    Write-SetupLog ("SETUP ERROR: " + $_.Exception.Message)
+  } catch { Write-Host ("SETUP ERROR: " + $_.Exception.Message) -ForegroundColor Red }
+  Write-Host "Setup stopped. Existing .env files and workflow data are not intentionally modified." -ForegroundColor Yellow
   Write-Host "Log: $LogPath"
   exit 1
 }
 finally {
-  if (Test-Path $WorkDirectory) { Remove-Item -LiteralPath $WorkDirectory -Recurse -Force -ErrorAction SilentlyContinue }
+  if (Test-Path -LiteralPath $WorkDirectory) {
+    Remove-Item -LiteralPath $WorkDirectory -Recurse -Force -ErrorAction SilentlyContinue
+  }
 }
