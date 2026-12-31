@@ -320,7 +320,7 @@ async function handleApi(req, res, url) {
 async function serveStatic(req, res, url) {
     let requested;
     try {
-        requested = url.pathname === "/" ? "/index.html" : decodeURIComponent(url.pathname);
+        requested = url.pathname === "/" || url.pathname === "/index.html" ? "/automation.html" : decodeURIComponent(url.pathname);
     }
     catch {
         res.writeHead(400);
