@@ -52,14 +52,21 @@ function Get-DockerDesktopPath {
   }
   return ($candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } | Select-Object -First 1)
 }
-function Get-DockerCliPath {
-  $command = Get-Command docker -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-  if ($command -and $command.Source) { return $command.Source }
-  $candidates = @(
+function Get-DockerCliPath([string]$DesktopPath) {
+  $candidates = @()
+  if ($DesktopPath) {
+    $installDirectory = Split-Path -Parent $DesktopPath
+    $candidates += (Join-Path $installDirectory "resources\bin\docker.exe")
+  }
+  $candidates += @(
     (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\resources\bin\docker.exe"),
     (Join-Path $env:ProgramFiles "Docker\Docker\resources\bin\docker.exe")
   )
-  return ($candidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1)
+  $bundledCli = $candidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+  if ($bundledCli) { return $bundledCli }
+  $command = Get-Command docker -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($command -and $command.Source) { return $command.Source }
+  return $null
 }
 function Assert-AuthenticodePublisher([string]$Path, [string]$PublisherPattern) {
   $signature = Get-AuthenticodeSignature -LiteralPath $Path
@@ -164,7 +171,7 @@ try {
   }
 
   Assert-AuthenticodePublisher -Path $dockerDesktopPath -PublisherPattern "Docker,? Inc"
-  $dockerCliPath = Get-DockerCliPath
+  $dockerCliPath = Get-DockerCliPath -DesktopPath $dockerDesktopPath
   if (-not $dockerCliPath) {
     throw "Docker Desktop is present, but docker.exe was not found. Open Docker Desktop once or repair its installation, then rerun setup."
   }
