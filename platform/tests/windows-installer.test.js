@@ -84,3 +84,8 @@ test("updater preserves local configuration and stops the old Companion before r
   assert.match(bootstrap, /Move-Item -LiteralPath \$AppRoot -Destination \$backupRoot/);
   assert.match(bootstrap, /Restored the previous Kontrolled app files after the update failed/);
 });
+
+test("updater falls back to the existing version when update download fails", () => {
+  assert.match(bootstrap, /Update unavailable; starting the existing Kontrolled version instead/);
+  assert.match(bootstrap, /Existing Kontrolled version launched without updating/);
+});
