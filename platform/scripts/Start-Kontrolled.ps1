@@ -53,8 +53,12 @@ try {
 
   docker info *> $null
   if ($LASTEXITCODE -ne 0) {
-    $dockerDesktop = Join-Path $env:ProgramFiles "Docker\Docker\Docker Desktop.exe"
-    if (-not (Test-Path $dockerDesktop)) { throw "Docker Desktop is installed but could not be located. Start Docker Desktop manually and retry." }
+    $dockerDesktopCandidates = @(
+      (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\Docker\Docker Desktop.exe"),
+      (Join-Path $env:ProgramFiles "Docker\Docker\Docker Desktop.exe")
+    )
+    $dockerDesktop = $dockerDesktopCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $dockerDesktop) { throw "Docker Desktop is installed but could not be located. Start Docker Desktop manually and retry." }
     Write-Log "Starting Docker Desktop minimized."
     Start-Process -FilePath $dockerDesktop -WindowStyle Minimized
     $dockerReady = $false
