@@ -30,12 +30,23 @@ try {
   } else {
     Write-BootstrapLog "First run: downloading the public Kontrolled project files from GitHub."
   }
-  Invoke-WebRequest -Uri $ArchiveUrl -OutFile $ArchivePath -TimeoutSec 180 -UseBasicParsing
-  Expand-Archive -LiteralPath $ArchivePath -DestinationPath $StageRoot -Force
-  $ExtractedRoot = Get-ChildItem -LiteralPath $StageRoot -Directory |
-    Where-Object { $_.Name -like "Kontrolled-Automations-*" } |
-    Select-Object -First 1
-  if (-not $ExtractedRoot) { throw "The Kontrolled project archive did not contain the expected project folder." }
+  try {
+    Invoke-WebRequest -Uri $ArchiveUrl -OutFile $ArchivePath -TimeoutSec 180 -UseBasicParsing
+    Expand-Archive -LiteralPath $ArchivePath -DestinationPath $StageRoot -Force
+    $ExtractedRoot = Get-ChildItem -LiteralPath $StageRoot -Directory |
+      Where-Object { $_.Name -like "Kontrolled-Automations-*" } |
+      Select-Object -First 1
+    if (-not $ExtractedRoot) { throw "The Kontrolled project archive did not contain the expected project folder." }
+  } catch {
+    if ($hasExistingInstall) {
+      Write-BootstrapLog ("Update unavailable; starting the existing Kontrolled version instead. Reason: " + $_.Exception.Message)
+      & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $existingInstaller
+      if ($LASTEXITCODE -ne 0) { throw "The update failed and the existing Kontrolled version could not start. Review $LogPath." }
+      Write-BootstrapLog "Existing Kontrolled version launched without updating."
+      exit 0
+    }
+    throw
+  }
 
   $installer = Join-Path $ExtractedRoot.FullName "platform\scripts\Install-Kontrolled.ps1"
   $logo = Join-Path $ExtractedRoot.FullName "kontrolled-k-mark.png"
