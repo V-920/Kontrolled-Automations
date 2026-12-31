@@ -25,6 +25,13 @@ test("Docker Desktop detection does not trust a standalone docker CLI", () => {
   assert.doesNotMatch(installer, /\$dockerInstalled\s*=\s*\[bool\]\$dockerCommand/);
 });
 
+test("Node.js detection checks the standard MSI install path when PATH has not refreshed", () => {
+  assert.match(installer, /Join-Path \$env:ProgramFiles "nodejs\\node\.exe"/);
+  assert.match(installer, /Get-NodeExecutablePath/);
+  assert.match(installer, /& \$nodePath --version/);
+  assert.match(installer, /\$versionText = \(\[string\]\$raw\)\.Trim\(\) -replace "\^v", ""/);
+});
+
 test("installer verifies Node.js, Docker CLI, and shortcut after installation", () => {
   assert.match(installer, /Node\.js installation completed but verification failed/);
   assert.match(installer, /dockerVersionOutput = & \$dockerCliPath --version/);

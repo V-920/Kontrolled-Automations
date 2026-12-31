@@ -19,17 +19,29 @@ function Refresh-ProcessPath {
 }
 function Get-NodeExecutablePath {
   Refresh-ProcessPath
+  $candidates = @()
   $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-  if (-not $node) { return $null }
-  return $node.Source
+  if ($node -and $node.Source) { $candidates += $node.Source }
+  # The MSI can install Node successfully before the current PowerShell process
+  # sees the updated PATH. Check the standard machine install location directly.
+  if ($env:ProgramFiles) { $candidates += (Join-Path $env:ProgramFiles "nodejs\node.exe") }
+  if ($env:ProgramW6432) { $candidates += (Join-Path $env:ProgramW6432 "nodejs\node.exe") }
+  foreach ($candidate in ($candidates | Select-Object -Unique)) {
+    if ($candidate -and (Test-Path -LiteralPath $candidate -PathType Leaf)) {
+      return $candidate
+    }
+  }
+  return $null
 }
 function Get-NodeVersion {
   $nodePath = Get-NodeExecutablePath
   if (-not $nodePath) { return $null }
   try {
-    $raw = (& $nodePath -p "process.versions.node" 2>$null | Select-Object -First 1)
-    if ($LASTEXITCODE -ne 0 -or -not $raw) { return $null }
-    return [version]$raw
+    $raw = (& $nodePath --version 2>$null | Select-Object -First 1)
+    $exitCode = $LASTEXITCODE
+    if ($exitCode -ne 0 -or -not $raw) { return $null }
+    $versionText = ([string]$raw).Trim() -replace "^v", ""
+    return [version]$versionText
   } catch { return $null }
 }
 function Get-DockerDesktopPath {
