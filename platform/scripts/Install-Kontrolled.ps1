@@ -107,7 +107,7 @@ try {
   if (-not (Test-Path $shortcutInstaller)) { throw "Shortcut installer not found. Keep this script inside platform\scripts in the extracted Kontrolled project." }
   & $shortcutInstaller
   $dockerExe = $dockerDesktopPaths | Where-Object { Test-Path $_ } | Select-Object -First 1
-  if (-not $dockerExe) { $dockerExe = Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\Docker\Docker Desktop.exe" }
+  if (-not $dockerExe) { $dockerExe = Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\Docker Desktop.exe" }
   if (Test-Path $dockerExe) {
     Write-SetupLog "Launching Docker Desktop. Complete any first-run setup prompts in its own window."
     Start-Process -FilePath $dockerExe
