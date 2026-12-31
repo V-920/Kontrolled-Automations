@@ -142,12 +142,14 @@ try {
     if (-not $nodeVersion -or $nodeVersion -lt $MinimumNodeVersion) {
       throw "Node.js installation completed but verification failed. Detected version: $nodeVersion. Restart Windows if the installer requested it, then rerun setup."
     }
-    $nodeExecutablePath = Get-NodeExecutablePath
-    Assert-AuthenticodePublisher -Path $nodeExecutablePath -PublisherPattern "OpenJS Foundation"
-    Write-SetupLog "Verified installed Node.js version: $nodeVersion"
+    Write-SetupLog "Installed Node.js version verified: $nodeVersion"
   } else {
     Write-SetupLog "Compatible Node.js already installed; skipping."
   }
+  $nodeExecutablePath = Get-NodeExecutablePath
+  if (-not $nodeExecutablePath) { throw "Node.js was not found after prerequisite checks." }
+  Assert-AuthenticodePublisher -Path $nodeExecutablePath -PublisherPattern "OpenJS Foundation"
+  Write-SetupLog "Verified Node.js executable signature."
 
   if ($needsDocker) {
     Install-DockerDesktop
