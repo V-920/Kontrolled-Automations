@@ -17,32 +17,55 @@ function Refresh-ProcessPath {
   $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
   $env:Path = (@($machinePath, $userPath) -join ";")
 }
-function Get-NodeExecutablePath {
+function Get-NodeExecutableCandidates {
   Refresh-ProcessPath
   $candidates = @()
-  $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-  if ($node -and $node.Source) { $candidates += $node.Source }
+  # Include every PATH match rather than only the first one: stale shims or
+  # broken copies must not hide a working MSI installation later in the list.
+  $commands = @(Get-Command node -CommandType Application -All -ErrorAction SilentlyContinue)
+  foreach ($command in $commands) {
+    if ($command.Source) { $candidates += $command.Source }
+    elseif ($command.Path) { $candidates += $command.Path }
+  }
   # The MSI can install Node successfully before the current PowerShell process
-  # sees the updated PATH. Check the standard machine install location directly.
+  # sees the updated PATH. Check both native and 64-bit Program Files locations.
   if ($env:ProgramFiles) { $candidates += (Join-Path $env:ProgramFiles "nodejs\node.exe") }
   if ($env:ProgramW6432) { $candidates += (Join-Path $env:ProgramW6432 "nodejs\node.exe") }
-  foreach ($candidate in ($candidates | Select-Object -Unique)) {
-    if ($candidate -and (Test-Path -LiteralPath $candidate -PathType Leaf)) {
-      return $candidate
-    }
-  }
-  return $null
+  return @($candidates | Where-Object { $_ } | Select-Object -Unique)
 }
 function Get-NodeVersion {
-  $nodePath = Get-NodeExecutablePath
-  if (-not $nodePath) { return $null }
-  try {
-    $raw = (& $nodePath --version 2>$null | Select-Object -First 1)
-    $exitCode = $LASTEXITCODE
-    if ($exitCode -ne 0 -or -not $raw) { return $null }
-    $versionText = ([string]$raw).Trim() -replace "^v", ""
-    return [version]$versionText
-  } catch { return $null }
+  $script:DetectedNodeExecutablePath = $null
+  foreach ($candidate in (Get-NodeExecutableCandidates)) {
+    if (-not (Test-Path -LiteralPath $candidate -PathType Leaf)) {
+      Write-SetupLog "Node.js candidate does not exist: $candidate"
+      continue
+    }
+    try {
+      # Capture output and exit status directly. Avoid a pipeline here because
+      # native-command status handling differs between Windows PowerShell hosts.
+      $output = @(& $candidate --version 2>&1)
+      $exitCode = $LASTEXITCODE
+      $raw = ($output | ForEach-Object { [string]$_ }) -join ""
+      if ($exitCode -ne 0 -or $raw -notmatch "^v?(\d+\.\d+\.\d+(?:\.\d+)?)$") {
+        Write-SetupLog "Node.js candidate failed verification: $candidate (exit $exitCode; output '$raw')"
+        continue
+      }
+      $version = [version]$Matches[1]
+      $script:DetectedNodeExecutablePath = $candidate
+      Write-SetupLog "Verified Node.js executable: $candidate (v$version)"
+      return $version
+    } catch {
+      Write-SetupLog "Node.js candidate could not be executed: $candidate ($($_.Exception.Message))"
+    }
+  }
+  Write-SetupLog "No working Node.js executable was detected. Checked: $((Get-NodeExecutableCandidates) -join '; ')"
+  return $null
+}
+function Get-NodeExecutablePath {
+  if (-not $script:DetectedNodeExecutablePath) {
+    $null = Get-NodeVersion
+  }
+  return $script:DetectedNodeExecutablePath
 }
 function Get-DockerDesktopPath {
   $candidates = @(
@@ -134,10 +157,12 @@ try {
   New-Item -ItemType Directory -Path $WorkDirectory -Force | Out-Null
   New-Item -ItemType Directory -Path $LogDirectory -Force | Out-Null
   Write-SetupLog "Kontrolled Windows setup started."
+  Write-SetupLog "PowerShell: $($PSVersionTable.PSVersion); process architecture: $([IntPtr]::Size * 8)-bit; ProgramFiles: $env:ProgramFiles; ProgramW6432: $env:ProgramW6432"
   if (-not [Environment]::Is64BitOperatingSystem) { throw "This installer currently supports 64-bit Windows (x64) only." }
 
   $nodeVersion = Get-NodeVersion
   $needsNode = (-not $nodeVersion) -or ($nodeVersion -lt $MinimumNodeVersion)
+  if ($nodeVersion) { Write-SetupLog "Detected Node.js v$nodeVersion at $script:DetectedNodeExecutablePath." } else { Write-SetupLog "Node.js detection returned no usable version." }
   $dockerDesktopPath = Get-DockerDesktopPath
   $needsDocker = -not [bool]$dockerDesktopPath
 

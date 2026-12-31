@@ -25,11 +25,21 @@ test("Docker Desktop detection does not trust a standalone docker CLI", () => {
   assert.doesNotMatch(installer, /\$dockerInstalled\s*=\s*\[bool\]\$dockerCommand/);
 });
 
-test("Node.js detection checks the standard MSI install path when PATH has not refreshed", () => {
+test("Node.js detection probes all executable candidates and verifies each directly", () => {
+  assert.match(installer, /function Get-NodeExecutableCandidates/);
+  assert.match(installer, /Get-Command node -CommandType Application -All/);
   assert.match(installer, /Join-Path \$env:ProgramFiles "nodejs\\node\.exe"/);
-  assert.match(installer, /Get-NodeExecutablePath/);
-  assert.match(installer, /& \$nodePath --version/);
-  assert.match(installer, /\$versionText = \(\[string\]\$raw\)\.Trim\(\) -replace "\^v", ""/);
+  assert.match(installer, /Join-Path \$env:ProgramW6432 "nodejs\\node\.exe"/);
+  assert.match(installer, /\& \$candidate --version 2>&1/);
+  assert.match(installer, /Node\.js candidate failed verification/);
+  assert.match(installer, /Verified Node\.js executable/);
+  assert.match(installer, /DetectedNodeExecutablePath/);
+});
+
+test("Node.js detection logs PowerShell architecture and candidate diagnostics", () => {
+  assert.match(installer, /process architecture:/);
+  assert.match(installer, /ProgramW6432:/);
+  assert.match(installer, /No working Node\.js executable was detected/);
 });
 
 test("installer verifies Node.js, Docker CLI, and shortcut after installation", () => {
