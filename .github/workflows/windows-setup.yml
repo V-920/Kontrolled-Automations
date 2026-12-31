@@ -19,7 +19,7 @@ on:
       - "kontrolled-k-mark.png"
       - ".github/workflows/windows-setup.yml"
 permissions:
-  contents: read
+  contents: write
 jobs:
   build-windows-setup:
     runs-on: windows-latest
@@ -74,3 +74,16 @@ jobs:
           path: Kontrolled-Setup.exe
           if-no-files-found: error
           retention-days: 30
+      - name: Publish stable public setup download
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view windows-setup *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload windows-setup Kontrolled-Setup.exe --clobber
+          } else {
+            gh release create windows-setup Kontrolled-Setup.exe --prerelease --title "Kontrolled Windows Setup" --notes "Unsigned Windows bootstrap for Kontrolled. Vendor prerequisite installers are downloaded from official sources and verified before execution. The Kontrolled bootstrap itself is not code-signed."
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Could not publish the Kontrolled Windows setup release asset." }
