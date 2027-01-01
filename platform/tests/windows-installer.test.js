@@ -4,6 +4,8 @@ import { readFile } from "node:fs/promises";
 
 const installer = await readFile(new URL("../scripts/Install-Kontrolled.ps1", import.meta.url), "utf8");
 const bootstrap = await readFile(new URL("../scripts/Kontrolled-Setup.ps1", import.meta.url), "utf8");
+const launcher = await readFile(new URL("../scripts/Start-Kontrolled.ps1", import.meta.url), "utf8");
+const shortcut = await readFile(new URL("../scripts/Install-Kontrolled-Shortcut.ps1", import.meta.url), "utf8");
 
 test("Windows prerequisite installer uses official vendor download hosts", () => {
   assert.match(installer, /https:\/\/nodejs\.org\/dist\/index\.json/);
@@ -105,4 +107,35 @@ test("updater preserves local configuration and stops the old Companion before r
 test("updater falls back to the existing version when update download fails", () => {
   assert.match(bootstrap, /Update unavailable; starting the existing Kontrolled version instead/);
   assert.match(bootstrap, /Existing Kontrolled version launched without updating/);
+});
+
+
+test("Windows startup always uses the Docker Desktop CLI by absolute path", () => {
+  assert.match(launcher, /function Get-DockerCliPath/);
+  assert.match(launcher, /Using Docker CLI: \\$DockerCliPath/);
+  assert.match(launcher, /& \\$DockerCliPath info/);
+  assert.match(launcher, /& \\$DockerCliPath compose -f \\$ComposeFile up -d/);
+  assert.doesNotMatch(launcher, /(^|[^&\\w])docker (?:info|compose)/m);
+  assert.match(launcher, /Never fall back to the Windows System32 docker shim/);
+});
+
+test("Docker CLI resolver never trusts the Windows PATH shim", () => {
+  assert.match(installer, /Do not use Get-Command docker as a fallback/);
+  assert.doesNotMatch(installer, /Get-Command docker -CommandType Application/);
+});
+
+test("Kontrolled.exe is installed as the single stable launcher and checks for updates", () => {
+  assert.match(bootstrap, /Kontrolled\.exe/);
+  assert.match(bootstrap, /releases\\/download\\/windows-setup\\/Kontrolled\.exe/);
+  assert.match(bootstrap, /Kontrolled launcher is up to date/);
+  assert.match(bootstrap, /A newer Kontrolled launcher is available/);
+  assert.match(bootstrap, /Get-FileHash -LiteralPath \\$StableExecutable/);
+  assert.match(bootstrap, /Installed the single Kontrolled\.exe launcher/);
+});
+
+test("desktop shortcut launches Kontrolled.exe directly rather than a second PowerShell launcher", () => {
+  assert.match(shortcut, /LOCALAPPDATA.*Kontrolled\\\\Kontrolled\.exe/);
+  assert.match(shortcut, /\$Shortcut\.TargetPath = \$Launcher/);
+  assert.doesNotMatch(shortcut, /\$Shortcut\.TargetPath = "powershell\.exe"/);
+  assert.match(shortcut, /Update and start Kontrolled/);
 });
