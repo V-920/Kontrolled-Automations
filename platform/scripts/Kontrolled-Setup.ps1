@@ -35,15 +35,17 @@ try {
 
   # Refresh the launcher itself when a newer release asset is available. The
   # running executable is replaced only after this process exits.
-  $latestExecutable = Join-Path $StageRoot "Kontrolled-latest.exe"
+  $UpdateRoot = Join-Path $env:TEMP ("Kontrolled-Launcher-Update-" + $PID)
+  New-Item -ItemType Directory -Path $UpdateRoot -Force | Out-Null
+  $latestExecutable = Join-Path $UpdateRoot "Kontrolled-latest.exe"
   try {
     Invoke-WebRequest -Uri $BootstrapUrl -OutFile $latestExecutable -TimeoutSec 90 -UseBasicParsing
     $currentHash = (Get-FileHash -LiteralPath $StableExecutable -Algorithm SHA256).Hash
     $latestHash = (Get-FileHash -LiteralPath $latestExecutable -Algorithm SHA256).Hash
     if ($currentHash -ne $latestHash) {
-      $updateScript = Join-Path $StageRoot "replace-launcher.ps1"
+      $updateScript = Join-Path $UpdateRoot "replace-launcher.ps1"
       $updateBody = @'
-param([int]$ProcessId, [string]$Source, [string]$Destination, [string]$RestartScript)
+param([int]$ProcessId, [string]$Source, [string]$Destination, [string]$UpdateDirectory)
 for ($attempt = 0; $attempt -lt 120; $attempt++) {
   if (-not (Get-Process -Id $ProcessId -ErrorAction SilentlyContinue)) { break }
   Start-Sleep -Milliseconds 500
@@ -51,11 +53,11 @@ for ($attempt = 0; $attempt -lt 120; $attempt++) {
 if (Get-Process -Id $ProcessId -ErrorAction SilentlyContinue) { exit 1 }
 Copy-Item -LiteralPath $Source -Destination $Destination -Force
 Start-Process -FilePath $Destination
-Remove-Item -LiteralPath $RestartScript -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath $UpdateDirectory -Recurse -Force -ErrorAction SilentlyContinue
 '@
       Set-Content -LiteralPath $updateScript -Value $updateBody -Encoding UTF8
       Write-BootstrapLog "A newer Kontrolled launcher is available. Updating the single executable and restarting."
-      $arguments = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -ProcessId {1} -Source "{2}" -Destination "{3}" -RestartScript "{4}"' -f $updateScript, $PID, $latestExecutable, $StableExecutable, $updateScript
+      $arguments = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -ProcessId {1} -Source "{2}" -Destination "{3}" -UpdateDirectory "{4}"' -f $updateScript, $PID, $latestExecutable, $StableExecutable, $UpdateRoot
       Start-Process -FilePath "powershell.exe" -WindowStyle Hidden -ArgumentList $arguments
       exit 0
     }
