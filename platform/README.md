@@ -132,3 +132,8 @@ Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
 ```
 
 This creates a desktop shortcut named **Kontrolled**. Opening it runs `Start-Kontrolled.ps1` with its PowerShell window hidden. It checks/starts Docker Desktop (minimized when launched), starts n8n in Docker, launches the Companion as a hidden background process, waits for both local health endpoints, and opens the hosted Automation Builder. Launcher output is written to `%LOCALAPPDATA%\Kontrolled\logs`; startup failures show a Windows error dialog with the log location. The installer builds the shortcut icon from the repository's `kontrolled-k-mark.png`, matching the K mark shown on the public website, and stores the generated `.ico` under `%LOCALAPPDATA%\\Kontrolled`. It does not install Docker or Node.js, create secrets, or configure n8n credentials. This is an initial PowerShell launcher, not a signed desktop installer. The actual `.lnk` file is created on the user's PC when the installer is run; it is not committed to the repository.
+
+
+## Windows application
+
+The Windows distribution is a single `Kontrolled.exe` that installs, checks for launcher and app updates, and starts Kontrolled. The desktop shortcut points to the same executable under `%LOCALAPPDATA%\\Kontrolled\\Kontrolled.exe`; there is no separate setup executable or PowerShell launcher shortcut. The launcher preserves the local `.env`, uses Docker Desktop's bundled `docker.exe` by absolute path, starts n8n and the local Companion, and opens the Automation Builder. Logs are written to `%LOCALAPPDATA%\\Kontrolled\\logs`.
