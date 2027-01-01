@@ -24,6 +24,7 @@ try {
     throw "Kontrolled setup currently supports 64-bit Windows (x64) only."
   }
   New-Item -ItemType Directory -Path $StageRoot -Force | Out-Null
+  New-Item -ItemType Directory -Path $InstallRoot -Force | Out-Null
 
   # Keep one stable executable in the Kontrolled install directory. The same
   # file is used by the desktop shortcut for installs, update checks and startup.
