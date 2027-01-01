@@ -115,13 +115,13 @@ test("Windows startup always uses the Docker Desktop CLI by absolute path", () =
   assert.ok(launcher.includes('Using Docker CLI: $DockerCliPath'));
   assert.ok(launcher.includes('& $DockerCliPath info'));
   assert.ok(launcher.includes('& $DockerCliPath compose -f $ComposeFile up -d'));
-  assert.doesNotMatch(launcher, /(^|[^&\\w])docker (?:info|compose)/m);
+  assert.ok(!launcher.includes('docker info') && !launcher.includes('docker compose'));
   assert.match(launcher, /Never fall back to the Windows System32 docker shim/);
 });
 
 test("Docker CLI resolver never trusts the Windows PATH shim", () => {
-  assert.match(installer, /Do not use Get-Command docker as a fallback/);
-  assert.doesNotMatch(installer, /Get-Command docker -CommandType Application/);
+  assert.ok(installer.includes('Do not use Get-Command docker as a fallback'));
+  assert.ok(!installer.includes('Get-Command docker -CommandType Application'));
 });
 
 test("Kontrolled.exe is installed as the single stable launcher and checks for updates", () => {
