@@ -144,10 +144,3 @@ The launcher preserves the local `platform/.env`, uses Docker Desktop's bundled 
 ## Interactive landing-page demo
 
 The landing page includes an interactive, illustrative workflow preview. Select an example to switch the plain-language request and its proposed steps. This preview runs entirely in the browser: it does not call n8n, create workflows, connect accounts, or deploy anything. Use **Open Automation Builder** to create a real workflow.
-
-
-## Windows desktop application
-
-The Windows release is a single `Kontrolled.exe`. Run it once to install Kontrolled, create the desktop shortcut, and start the local services. The same executable is then used for launcher and app update checks and every subsequent launch; there is no separate setup executable or second launcher. Each launch checks GitHub for updated launcher and app files, preserves the local `platform/.env`, then starts n8n and the local Companion before opening the Automation Builder. Docker commands use Docker Desktop's bundled `docker.exe` directly rather than a potentially conflicting Windows System32 shim.
-
-The desktop shortcut points directly to `%LOCALAPPDATA%\Kontrolled\Kontrolled.exe`. Logs are saved under `%LOCALAPPDATA%\Kontrolled\logs`. The launcher creates its icon from the repository's `kontrolled-k-mark.png`.
