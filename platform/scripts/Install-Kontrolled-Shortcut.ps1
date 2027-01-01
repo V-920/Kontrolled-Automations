@@ -1,7 +1,7 @@
 # Run once to create a Kontrolled desktop shortcut with the website's K mark.
 $ErrorActionPreference = "Stop"
 
-$Launcher = Join-Path $PSScriptRoot "Start-Kontrolled.ps1"
+$Launcher = Join-Path $env:LOCALAPPDATA "Kontrolled\Kontrolled.exe"
 $RepoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $LogoPng = Join-Path $RepoRoot "kontrolled-k-mark.png"
 $IconDirectory = Join-Path $env:LOCALAPPDATA "Kontrolled"
@@ -9,7 +9,7 @@ $IconPath = Join-Path $IconDirectory "kontrolled-k-mark.ico"
 $Desktop = [Environment]::GetFolderPath("Desktop")
 
 if (-not (Test-Path $Launcher)) {
-  throw "Kontrolled launcher not found: $Launcher"
+  throw "Kontrolled.exe was not found at $Launcher. Run Kontrolled.exe once to finish installation."
 }
 if (-not (Test-Path $LogoPng)) {
   throw "Kontrolled website logo not found: $LogoPng"
@@ -70,10 +70,10 @@ finally {
 $Shell = New-Object -ComObject WScript.Shell
 $ShortcutPath = Join-Path $Desktop "Kontrolled.lnk"
 $Shortcut = $Shell.CreateShortcut($ShortcutPath)
-$Shortcut.TargetPath = "powershell.exe"
-$Shortcut.Arguments = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$Launcher`""
+$Shortcut.TargetPath = $Launcher
+$Shortcut.Arguments = ""
 $Shortcut.WorkingDirectory = $RepoRoot
-$Shortcut.Description = "Start Docker, n8n and Kontrolled Companion"
+$Shortcut.Description = "Update and start Kontrolled"
 $Shortcut.IconLocation = "$IconPath,0"
 $Shortcut.Save()
 

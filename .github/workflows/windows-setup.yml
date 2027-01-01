@@ -7,6 +7,7 @@ on:
       - "platform/scripts/Kontrolled-Setup.ps1"
       - "platform/scripts/Install-Kontrolled.ps1"
       - "platform/scripts/Install-Kontrolled-Shortcut.ps1"
+      - "platform/scripts/Start-Kontrolled.ps1"
       - "platform/tests/windows-installer.test.js"
       - "kontrolled-k-mark.png"
       - ".github/workflows/windows-setup.yml"
@@ -16,6 +17,8 @@ on:
       - "platform/scripts/Kontrolled-Setup.ps1"
       - "platform/scripts/Install-Kontrolled.ps1"
       - "platform/scripts/Install-Kontrolled-Shortcut.ps1"
+      - "platform/scripts/Start-Kontrolled.ps1"
+      - "platform/tests/windows-installer.test.js"
       - "kontrolled-k-mark.png"
       - ".github/workflows/windows-setup.yml"
 permissions:
@@ -62,16 +65,16 @@ jobs:
           $writer.Write([Byte]0); $writer.Write([Byte]0); $writer.Write([Byte]0); $writer.Write([Byte]0)
           $writer.Write([UInt16]1); $writer.Write([UInt16]32); $writer.Write([UInt32]$png.Length); $writer.Write([UInt32]22); $writer.Write($png)
           $writer.Dispose(); $pngStream.Dispose(); $graphics.Dispose(); $bitmap.Dispose(); $source.Dispose()
-          Invoke-PS2EXE -inputFile "platform/scripts/Kontrolled-Setup.ps1" -outputFile "Kontrolled-Setup.exe" -iconFile $iconPath -title "Kontrolled Setup" -description "Kontrolled Windows Setup" -company "Kontrolled" -product "Kontrolled Setup" -version "1.0.0.0" -noConsole:$false
-          if (-not (Test-Path "Kontrolled-Setup.exe")) { throw "The Windows setup executable was not created." }
-          $signature = Get-AuthenticodeSignature "Kontrolled-Setup.exe"
+          Invoke-PS2EXE -inputFile "platform/scripts/Kontrolled-Setup.ps1" -outputFile "Kontrolled.exe" -iconFile $iconPath -title "Kontrolled" -description "Kontrolled for Windows" -company "Kontrolled" -product "Kontrolled" -version "1.0.0.0" -noConsole:$false
+          if (-not (Test-Path "Kontrolled.exe")) { throw "The Windows setup executable was not created." }
+          $signature = Get-AuthenticodeSignature "Kontrolled.exe"
           if ($signature.Status -ne "NotSigned") { throw "Unexpected signing state for unsigned bootstrap executable." }
-          Get-FileHash "Kontrolled-Setup.exe" -Algorithm SHA256 | Format-List
+          Get-FileHash "Kontrolled.exe" -Algorithm SHA256 | Format-List
       - name: Upload setup executable
         uses: actions/upload-artifact@v4
         with:
-          name: Kontrolled-Setup-Windows-x64
-          path: Kontrolled-Setup.exe
+          name: Kontrolled-Windows-x64
+          path: Kontrolled.exe
           if-no-files-found: error
           retention-days: 30
       - name: Publish stable public setup download
@@ -82,8 +85,13 @@ jobs:
         run: |
           gh release view windows-setup *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload windows-setup Kontrolled-Setup.exe --clobber
+            $assets = gh release view windows-setup --json assets --jq ".assets[].name"
+            if ($assets -contains "Kontrolled-Setup.exe") {
+              gh release delete-asset windows-setup Kontrolled-Setup.exe --yes
+              if ($LASTEXITCODE -ne 0) { throw "Could not remove the obsolete Kontrolled-Setup.exe release asset." }
+            }
+            gh release upload windows-setup Kontrolled.exe --clobber
           } else {
-            gh release create windows-setup Kontrolled-Setup.exe --prerelease --title "Kontrolled Windows Setup" --notes "Unsigned Windows bootstrap for Kontrolled. Vendor prerequisite installers are downloaded from official sources and verified before execution. The Kontrolled bootstrap itself is not code-signed."
+            gh release create windows-setup Kontrolled.exe --prerelease --title "Kontrolled for Windows" --notes "Single Windows executable for installing, updating and launching Kontrolled. Vendor prerequisite installers are downloaded from official sources and verified before execution. The executable itself is not code-signed."
           }
           if ($LASTEXITCODE -ne 0) { throw "Could not publish the Kontrolled Windows setup release asset." }

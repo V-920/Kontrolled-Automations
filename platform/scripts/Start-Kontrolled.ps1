@@ -44,25 +44,39 @@ try {
   if (-not (Test-Path $EnvPath)) { throw "Local configuration was not created. Run the setup guide and retry." }
   if (-not (Test-Path $CompanionEntry)) { throw "The local Companion files are missing. Update or re-clone the Kontrolled project." }
 
-  $dockerCommand = Get-Command docker -ErrorAction SilentlyContinue
-  if (-not $dockerCommand) {
-    $dockerCliCandidates = @(
-      (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\resources\bin\docker.exe"),
-      (Join-Path $env:ProgramFiles "Docker\Docker\resources\bin\docker.exe")
+  function Get-DockerCliPath {
+    $desktopCandidates = @(
+      (Join-Path $env:ProgramFiles "Docker\Docker\Docker Desktop.exe"),
+      (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\Docker Desktop.exe")
     )
-    $dockerCli = $dockerCliCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
-    if ($dockerCli) {
-      $env:Path = (Split-Path -Parent $dockerCli) + ";" + $env:Path
-      $dockerCommand = Get-Command docker -ErrorAction SilentlyContinue
+    foreach ($desktop in $desktopCandidates) {
+      if (Test-Path -LiteralPath $desktop -PathType Leaf) {
+        $candidate = Join-Path (Split-Path -Parent $desktop) "resources\bin\docker.exe"
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
+      }
     }
+    $cliCandidates = @(
+      (Join-Path $env:ProgramFiles "Docker\Docker\resources\bin\docker.exe"),
+      (Join-Path $env:ProgramW6432 "Docker\Docker\resources\bin\docker.exe"),
+      (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\resources\bin\docker.exe")
+    )
+    foreach ($candidate in $cliCandidates) {
+      if ($candidate -and (Test-Path -LiteralPath $candidate -PathType Leaf)) { return $candidate }
+    }
+    # Never fall back to the Windows System32 docker shim.
+    return $null
   }
-  if (-not $dockerCommand) { throw "Docker Desktop is not installed or Docker is missing from PATH. Install Docker Desktop once, then try again." }
+  $DockerCliPath = Get-DockerCliPath
+  if (-not $DockerCliPath) { throw "Docker Desktop's docker.exe was not found. Repair Docker Desktop, then retry." }
+  Write-Log "Using Docker CLI: $DockerCliPath"
+  $dockerVersionOutput = & $DockerCliPath --version 2>&1
+  if ($LASTEXITCODE -ne 0 -or -not $dockerVersionOutput) { throw "Docker Desktop's CLI failed verification: $DockerCliPath" }
   $nodeCommand = Get-Command node -ErrorAction SilentlyContinue
   if (-not $nodeCommand) { throw "Node.js is not installed or missing from PATH. Install Node.js 20.11 or newer once, then try again." }
   $nodeVersion = [version](node -p "process.versions.node")
   if ($nodeVersion -lt [version]"20.11.0") { throw "Kontrolled requires Node.js 20.11.0 or newer. Current version: $nodeVersion" }
 
-  docker info *> $null
+  & $DockerCliPath info *> $null
   if ($LASTEXITCODE -ne 0) {
     $dockerDesktopCandidates = @(
       (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\Docker Desktop.exe"),
@@ -75,7 +89,7 @@ try {
     $dockerReady = $false
     for ($attempt = 0; $attempt -lt 60; $attempt++) {
       Start-Sleep -Seconds 2
-      docker info *> $null
+      & $DockerCliPath info *> $null
       if ($LASTEXITCODE -eq 0) { $dockerReady = $true; break }
     }
     if (-not $dockerReady) { throw "Docker Desktop did not become ready within two minutes. Open Docker Desktop, resolve its startup message, and retry." }
@@ -84,7 +98,7 @@ try {
   Write-Log "Starting n8n in the background."
   Push-Location $Platform
   try {
-    docker compose -f $ComposeFile up -d
+    & $DockerCliPath compose -f $ComposeFile up -d
     if ($LASTEXITCODE -ne 0) { throw "Docker Compose could not start n8n. Check Docker Desktop and the launcher log." }
   } finally { Pop-Location }
   Wait-ForHttp "http://127.0.0.1:5678/healthz" 180

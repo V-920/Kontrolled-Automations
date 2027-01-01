@@ -97,10 +97,10 @@ function Get-DockerCliPath([string]$DesktopPath) {
     (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\resources\bin\docker.exe"),
     (Join-Path $env:ProgramFiles "Docker\Docker\resources\bin\docker.exe")
   )
-  $bundledCli = $candidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+  $bundledCli = $candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } | Select-Object -First 1
   if ($bundledCli) { return $bundledCli }
-  $command = Get-Command docker -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-  if ($command -and $command.Source) { return $command.Source }
+  # Do not use Get-Command docker as a fallback: Windows may resolve
+  # C:\\Windows\\System32\\docker before Docker Desktop's actual CLI.
   return $null
 }
 function Assert-AuthenticodePublisher([string]$Path, [string]$PublisherPattern) {
@@ -203,7 +203,7 @@ try {
     $dockerDesktopPath = Get-DockerDesktopPath
     if (-not $dockerDesktopPath) {
       Write-SetupLog "Docker Desktop is not yet visible at its expected install location."
-      Write-Host "Docker Desktop may need a Windows restart to finish installation. Restart Windows, then run Install-Kontrolled.cmd again."
+      Write-Host "Docker Desktop may need a Windows restart to finish installation. Restart Windows, then run Kontrolled.exe again."
       exit 0
     }
   } else {
