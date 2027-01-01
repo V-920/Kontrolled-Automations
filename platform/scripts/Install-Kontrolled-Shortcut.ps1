@@ -1,7 +1,7 @@
 # Run once to create a Kontrolled desktop shortcut with the website's K mark.
 $ErrorActionPreference = "Stop"
 
-$Launcher = Join-Path $env:LOCALAPPDATA "Kontrolled\\Kontrolled.exe"
+$Launcher = Join-Path $env:LOCALAPPDATA "Kontrolled\Kontrolled.exe"
 $RepoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $LogoPng = Join-Path $RepoRoot "kontrolled-k-mark.png"
 $IconDirectory = Join-Path $env:LOCALAPPDATA "Kontrolled"
