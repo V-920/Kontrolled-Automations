@@ -135,21 +135,11 @@ When reporting a bug, include the steps to reproduce it, the expected result, an
 
 Changes should include appropriate tests and documentation. Run the test suite before submitting a pull request. Do not commit local environment files, credentials, generated secrets, or private n8n data.
 
-## Local workflow library and Windows launcher
+## Local workflow library and Windows desktop application
 
-Kontrolled includes a local-first workflow library and Windows one-click startup scripts. See [platform README](platform/README.md#local-workflow-library-and-windows-one-click-startup) and the [local setup guide](platform/public/docs/local-setup.html). Run `platform/scripts/Install-Kontrolled-Shortcut.ps1` once after local setup to create a desktop shortcut.
+Kontrolled includes a local-first workflow library and a single Windows application. The Windows release is `Kontrolled.exe`: run it once to install, create the desktop shortcut, and start local services. The same executable checks for launcher and app updates on subsequent launches. The desktop shortcut points directly to `%LOCALAPPDATA%\Kontrolled\Kontrolled.exe`; there is no separate setup executable or PowerShell launcher shortcut.
 
-
-## Windows desktop shortcut
-
-The repository contains the launcher scripts, but the actual `Kontrolled.lnk` shortcut is created on your Windows PC only when you run the installer once. After cloning the repo and completing the local `platform/.env` setup, open PowerShell in the repository root and run:
-
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
-.\platform\scripts\Install-Kontrolled-Shortcut.ps1
-```
-
-The installer places **Kontrolled** on your Desktop. Opening it runs `Start-Kontrolled.ps1` with its PowerShell window hidden. It checks Docker and Node.js, starts Docker Desktop minimized if needed, starts local n8n, launches the Companion as a hidden background process, waits for both services, and opens the hosted Automation Builder. Startup logs are saved under `%LOCALAPPDATA%\\Kontrolled\\logs`; failures show a Windows dialog with the log location. The installer also creates a Windows `.ico` from the repository's `kontrolled-k-mark.png` (the same K mark used on the website) and assigns it to the shortcut. Docker Desktop and Node.js must already be installed; the shortcut does not install or configure them. If startup fails, read the PowerShell error and check Docker Desktop before retrying.
+The launcher preserves the local `platform/.env`, uses Docker Desktop's bundled `docker.exe` by absolute path (not the Windows System32 shim), starts n8n and the local Companion, and opens the hosted Automation Builder. Logs are saved under `%LOCALAPPDATA%\Kontrolled\logs`. The K-mark icon is generated from `kontrolled-k-mark.png`.
 
 ## Interactive landing-page demo
 
@@ -160,4 +150,4 @@ The landing page includes an interactive, illustrative workflow preview. Select 
 
 The Windows release is a single `Kontrolled.exe`. Run it once to install Kontrolled, create the desktop shortcut, and start the local services. The same executable is then used for launcher and app update checks and every subsequent launch; there is no separate setup executable or second launcher. Each launch checks GitHub for updated launcher and app files, preserves the local `platform/.env`, then starts n8n and the local Companion before opening the Automation Builder. Docker commands use Docker Desktop's bundled `docker.exe` directly rather than a potentially conflicting Windows System32 shim.
 
-The desktop shortcut points directly to `%LOCALAPPDATA%\\Kontrolled\\Kontrolled.exe`. Logs are saved under `%LOCALAPPDATA%\\Kontrolled\\logs`. The launcher creates its icon from the repository's `kontrolled-k-mark.png`.
+The desktop shortcut points directly to `%LOCALAPPDATA%\Kontrolled\Kontrolled.exe`. Logs are saved under `%LOCALAPPDATA%\Kontrolled\logs`. The launcher creates its icon from the repository's `kontrolled-k-mark.png`.
