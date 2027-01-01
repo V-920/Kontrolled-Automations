@@ -46,19 +46,19 @@ try {
 
   function Get-DockerCliPath {
     $desktopCandidates = @(
-      (Join-Path $env:ProgramFiles "Docker\\Docker\\Docker Desktop.exe"),
-      (Join-Path $env:LOCALAPPDATA "Programs\\DockerDesktop\\Docker Desktop.exe")
+      (Join-Path $env:ProgramFiles "Docker\Docker\Docker Desktop.exe"),
+      (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\Docker Desktop.exe")
     )
     foreach ($desktop in $desktopCandidates) {
       if (Test-Path -LiteralPath $desktop -PathType Leaf) {
-        $candidate = Join-Path (Split-Path -Parent $desktop) "resources\\bin\\docker.exe"
+        $candidate = Join-Path (Split-Path -Parent $desktop) "resources\bin\docker.exe"
         if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
       }
     }
     $cliCandidates = @(
-      (Join-Path $env:ProgramFiles "Docker\\Docker\\resources\\bin\\docker.exe"),
-      (Join-Path $env:ProgramW6432 "Docker\\Docker\\resources\\bin\\docker.exe"),
-      (Join-Path $env:LOCALAPPDATA "Programs\\DockerDesktop\\resources\\bin\\docker.exe")
+      (Join-Path $env:ProgramFiles "Docker\Docker\resources\bin\docker.exe"),
+      (Join-Path $env:ProgramW6432 "Docker\Docker\resources\bin\docker.exe"),
+      (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\resources\bin\docker.exe")
     )
     foreach ($candidate in $cliCandidates) {
       if ($candidate -and (Test-Path -LiteralPath $candidate -PathType Leaf)) { return $candidate }
