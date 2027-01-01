@@ -17,6 +17,8 @@ on:
       - "platform/scripts/Kontrolled-Setup.ps1"
       - "platform/scripts/Install-Kontrolled.ps1"
       - "platform/scripts/Install-Kontrolled-Shortcut.ps1"
+      - "platform/scripts/Start-Kontrolled.ps1"
+      - "platform/tests/windows-installer.test.js"
       - "kontrolled-k-mark.png"
       - ".github/workflows/windows-setup.yml"
 permissions:
