@@ -66,8 +66,8 @@ Remove-Item -LiteralPath $UpdateDirectory -Recurse -Force -ErrorAction SilentlyC
   } catch {
     Write-BootstrapLog ("Launcher update check unavailable; continuing with installed version. " + $_.Exception.Message)
   }
-  if (Test-Path -LiteralPath $latestExecutable) {
-    Remove-Item -LiteralPath $latestExecutable -Force -ErrorAction SilentlyContinue
+  if (Test-Path -LiteralPath $UpdateRoot) {
+    Remove-Item -LiteralPath $UpdateRoot -Recurse -Force -ErrorAction SilentlyContinue
   }
 
   $existingInstaller = Join-Path $AppRoot "platform\scripts\Install-Kontrolled.ps1"
