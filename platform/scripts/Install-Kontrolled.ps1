@@ -203,7 +203,7 @@ try {
     $dockerDesktopPath = Get-DockerDesktopPath
     if (-not $dockerDesktopPath) {
       Write-SetupLog "Docker Desktop is not yet visible at its expected install location."
-      Write-Host "Docker Desktop may need a Windows restart to finish installation. Restart Windows, then run Install-Kontrolled.cmd again."
+      Write-Host "Docker Desktop may need a Windows restart to finish installation. Restart Windows, then run Kontrolled.exe again."
       exit 0
     }
   } else {
