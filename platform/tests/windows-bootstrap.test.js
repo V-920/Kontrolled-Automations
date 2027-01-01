@@ -17,5 +17,5 @@ test("first-run bootstrap generates local secrets and preserves existing configu
 test("one-click launcher initializes configuration before starting Docker", async () => {
   const source = await readFile(new URL("Start-Kontrolled.ps1", scripts), "utf8");
   assert.match(source, /Initialize-Kontrolled\.ps1/);
-  assert.ok(source.indexOf("Initialize-Kontrolled.ps1") < source.indexOf("docker info"));
+  assert.ok(source.indexOf("Initialize-Kontrolled.ps1") < source.indexOf("& $DockerCliPath info"));
 });
