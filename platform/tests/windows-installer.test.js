@@ -56,7 +56,7 @@ test("installer verifies Node.js, Docker CLI, and shortcut after installation", 
 
 test("installer handles reboot-required setup without pretending prerequisites are ready", () => {
   assert.match(installer, /ExitCode -eq 3010/);
-  assert.match(installer, /Restart Windows, then run Kontrolled\\.exe again/);
+  assert.match(installer, /Restart Windows, then run Kontrolled\.exe again/);
 });
 
 test("installer asks before installing and preserves existing setup", () => {
