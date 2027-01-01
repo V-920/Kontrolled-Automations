@@ -66,8 +66,8 @@ test("Windows one-click launcher runs services in the background and records dia
   const scripts = resolve(root, "platform", "scripts");
   const launcher = readFileSync(resolve(scripts, "Start-Kontrolled.ps1"), "utf8");
   const installer = readFileSync(resolve(scripts, "Install-Kontrolled-Shortcut.ps1"), "utf8");
-  assert.match(installer, /-WindowStyle Hidden/);
-  assert.match(launcher, /docker compose -f \$ComposeFile up -d/);
+  assert.match(installer, /\$Shortcut\.TargetPath = \$Launcher/);
+  assert.match(launcher, /& \$DockerCliPath compose -f \$ComposeFile up -d/);
   assert.match(launcher, /-WindowStyle Hidden/);
   assert.match(launcher, /companion-error\.log/);
   assert.match(launcher, /launcher\.log/);
