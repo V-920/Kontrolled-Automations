@@ -1,14 +1,16 @@
 # Self-contained Kontrolled setup entry point.
-# This script is packaged as Kontrolled-Setup.exe by the Windows release workflow.
+# This script is packaged as Kontrolled.exe and serves as the single installer/updater/launcher.
 $ErrorActionPreference = "Stop"
 $Repository = "V-920/Kontrolled-Automations"
 $ArchiveUrl = "https://github.com/$Repository/archive/refs/heads/main.zip"
+$BootstrapUrl = "https://github.com/$Repository/releases/download/windows-setup/Kontrolled.exe"
 $InstallRoot = Join-Path $env:LOCALAPPDATA "Kontrolled"
 $AppRoot = Join-Path $InstallRoot "app"
 $StageRoot = Join-Path $env:TEMP ("Kontrolled-Setup-" + [guid]::NewGuid().ToString("N"))
 $ArchivePath = Join-Path $StageRoot "kontrolled.zip"
 $LogDirectory = Join-Path $InstallRoot "logs"
 $LogPath = Join-Path $LogDirectory "bootstrap.log"
+$StableExecutable = Join-Path $InstallRoot "Kontrolled.exe"
 
 function Write-BootstrapLog([string]$Message) {
   New-Item -ItemType Directory -Path $LogDirectory -Force | Out-Null
@@ -22,6 +24,48 @@ try {
     throw "Kontrolled setup currently supports 64-bit Windows (x64) only."
   }
   New-Item -ItemType Directory -Path $StageRoot -Force | Out-Null
+
+  # Keep one stable executable in the Kontrolled install directory. The same
+  # file is used by the desktop shortcut for installs, update checks and startup.
+  $runningExecutable = [Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
+  if (-not [string]::Equals($runningExecutable, $StableExecutable, [StringComparison]::OrdinalIgnoreCase)) {
+    Copy-Item -LiteralPath $runningExecutable -Destination $StableExecutable -Force
+    Write-BootstrapLog "Installed the single Kontrolled.exe launcher at $StableExecutable."
+  }
+
+  # Refresh the launcher itself when a newer release asset is available. The
+  # running executable is replaced only after this process exits.
+  $latestExecutable = Join-Path $StageRoot "Kontrolled-latest.exe"
+  try {
+    Invoke-WebRequest -Uri $BootstrapUrl -OutFile $latestExecutable -TimeoutSec 90 -UseBasicParsing
+    $currentHash = (Get-FileHash -LiteralPath $StableExecutable -Algorithm SHA256).Hash
+    $latestHash = (Get-FileHash -LiteralPath $latestExecutable -Algorithm SHA256).Hash
+    if ($currentHash -ne $latestHash) {
+      $updateScript = Join-Path $StageRoot "replace-launcher.ps1"
+      $updateBody = @'
+param([int]$ProcessId, [string]$Source, [string]$Destination, [string]$RestartScript)
+for ($attempt = 0; $attempt -lt 120; $attempt++) {
+  if (-not (Get-Process -Id $ProcessId -ErrorAction SilentlyContinue)) { break }
+  Start-Sleep -Milliseconds 500
+}
+if (Get-Process -Id $ProcessId -ErrorAction SilentlyContinue) { exit 1 }
+Copy-Item -LiteralPath $Source -Destination $Destination -Force
+Start-Process -FilePath $Destination
+Remove-Item -LiteralPath $RestartScript -Force -ErrorAction SilentlyContinue
+'@
+      Set-Content -LiteralPath $updateScript -Value $updateBody -Encoding UTF8
+      Write-BootstrapLog "A newer Kontrolled launcher is available. Updating the single executable and restarting."
+      $arguments = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -ProcessId {1} -Source "{2}" -Destination "{3}" -RestartScript "{4}"' -f $updateScript, $PID, $latestExecutable, $StableExecutable, $updateScript
+      Start-Process -FilePath "powershell.exe" -WindowStyle Hidden -ArgumentList $arguments
+      exit 0
+    }
+    Write-BootstrapLog "Kontrolled launcher is up to date."
+  } catch {
+    Write-BootstrapLog ("Launcher update check unavailable; continuing with installed version. " + $_.Exception.Message)
+  }
+  if (Test-Path -LiteralPath $latestExecutable) {
+    Remove-Item -LiteralPath $latestExecutable -Force -ErrorAction SilentlyContinue
+  }
 
   $existingInstaller = Join-Path $AppRoot "platform\scripts\Install-Kontrolled.ps1"
   $hasExistingInstall = Test-Path -LiteralPath $existingInstaller -PathType Leaf
@@ -93,7 +137,7 @@ try {
   $installer = Join-Path $AppRoot "platform\scripts\Install-Kontrolled.ps1"
   & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $installer
   if ($LASTEXITCODE -ne 0) { throw "Kontrolled prerequisite setup failed. Review $LogPath and installer.log, then rerun this setup file." }
-  Write-BootstrapLog "Kontrolled setup completed. The desktop shortcut points to the installed application folder."
+  Write-BootstrapLog "Kontrolled setup completed. Kontrolled.exe is the single installer, updater and desktop launcher."
 }
 catch {
   $message = $_.Exception.Message
